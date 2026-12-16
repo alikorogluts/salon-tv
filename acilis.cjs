@@ -1,0 +1,95 @@
+// Salon açıkken yerel ağda TV'nin kapalıdan açığa geçmesini bekle.
+const http = require('node:http'),
+  net = require('node:net');
+const app = 'SalonTV024.Salon';
+function transition() {
+  let misses = 0,
+    up = 0,
+    armed = false;
+  return (state) => {
+    if (state === 'other') {
+      up = misses = 0;
+      armed = false;
+      return false;
+    }
+    if (!state) {
+      up = 0;
+      if (++misses >= 4) armed = true;
+      return false;
+    }
+    misses = 0;
+    if (++up >= 2 && armed) {
+      armed = false;
+      return true;
+    }
+    return false;
+  };
+}
+function power(ip) {
+  return new Promise((resolve) => {
+    const req = http.get({ host: ip, port: 8001, path: '/api/v2/', agent: false }, (r) => {
+      let data = '';
+      r.on('data', (d) => {
+        data += d;
+        if (data.length > 65536) req.destroy();
+      });
+      r.on('end', () => {
+        try {
+          const d = JSON.parse(data).device;
+          if (!/49K6500/i.test([d.modelName, d.model, d.description].join(' ')))
+            return resolve('other');
+          resolve(!/^(off|standby)$/i.test(d.PowerState || 'on'));
+        } catch {
+          resolve(false);
+        }
+      });
+    });
+    req.setTimeout(2500, () => req.destroy());
+    req.on('error', () => resolve(false));
+  });
+}
+function launch(ip) {
+  const name = encodeURIComponent(Buffer.from('Salon Mac').toString('base64'));
+  const ws = new WebSocket(
+    'ws://' + ip + ':8001/api/v2/channels/samsung.remote.control?name=' + name
+  );
+  let sent = false;
+  const timer = setTimeout(() => ws.close(), 45000);
+  ws.onmessage = (e) => {
+    let m;
+    try {
+      m = JSON.parse(e.data);
+    } catch {
+      return;
+    }
+    if (m.event === 'ms.channel.connect' && !sent) {
+      sent = true;
+      ws.send(
+        JSON.stringify({
+          method: 'ms.channel.emit',
+          params: {
+            event: 'ed.apps.launch',
+            to: 'host',
+            data: { appId: app, action_type: 'NATIVE_LAUNCH', metaTag: '' }
+          }
+        })
+      );
+      console.log('Salon açma isteği iletildi.');
+      setTimeout(() => ws.close(), 2500);
+    } else if (['ms.error', 'ms.channel.unauthorized'].includes(m.event))
+      console.log('TV komutu reddetti.');
+  };
+  ws.onerror = () => console.log('TV bağlantısı kurulamadı.');
+  ws.onclose = () => clearTimeout(timer);
+}
+async function watch(ip) {
+  if (!net.isIPv4(ip) || !ip.startsWith('192.168.1.')) throw Error('TV adresi geçersiz');
+  if (typeof WebSocket === 'undefined') throw Error('Node.js 22.4+ gerekiyor');
+  const changed = transition();
+  while (true) {
+    if (changed(await power(ip))) launch(ip);
+    await new Promise((done) => setTimeout(done, 5000));
+  }
+}
+module.exports = { transition, power, watch };
+if (require.main === module) watch(process.argv[2] || '192.168.1.12');

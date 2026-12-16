@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1920" />
+    <title>Salon</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #0a0a0c;
+        color: white;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+      }
+      #screen {
+        width: 1920px;
+        height: 1080px;
+        position: absolute;
+        background: #0a0a0c url(gece.jpg) center center no-repeat;
+        -webkit-transform-origin: 0 0;
+        transform-origin: 0 0;
+      }
+      header,
+      #hero,
+      #shelf,
+      footer {
+        position: absolute;
+        left: 108px;
+        right: 108px;
+      }
+      header {
+        top: 62px;
+        font-size: 39px;
+        font-weight: bold;
+        letter-spacing: 7px;
+      }
+      #brand {
+        display: inline-block;
+        width: 47px;
+        height: 38px;
+        vertical-align: -4px;
+        margin-right: 16px;
+        position: relative;
+      }
+      #brand i {
+        display: block;
+        position: absolute;
+        width: 12px;
+        height: 38px;
+        background: #fa1c2d;
+        -webkit-transform: skew(-16deg);
+        transform: skew(-16deg);
+      }
+      #brand i + i {
+        left: 17px;
+        background: #cf0719;
+      }
+      #brand i + i + i {
+        left: 34px;
+        background: #8c0714;
+      }
+      #clock {
+        float: right;
+        letter-spacing: 1px;
+        font-size: 35px;
+        text-shadow: 0 2px 8px #24020a;
+      }
+      #date {
+        color: #eee4e4;
+        font-size: 26px;
+        letter-spacing: 0;
+        font-weight: normal;
+        margin-right: 26px;
+      }
+      #hero {
+        top: 253px;
+      }
+      #category {
+        font-size: 25px;
+        color: #fcf0ef;
+        letter-spacing: 5px;
+        font-weight: bold;
+        border-left: 6px solid #ff192d;
+        padding-left: 17px;
+      }
+      h1 {
+        font-size: 115px;
+        line-height: 145px;
+        margin: 16px 0 30px;
+        letter-spacing: -4px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 0;
+        outline: none;
+      }
+      .action {
+        font-size: 31px;
+        font-weight: bold;
+        padding: 0 37px;
+        line-height: 78px;
+        border-radius: 10px;
+        background: #343338;
+        margin-right: 14px;
+        vertical-align: middle;
+      }
+      #open {
+        color: #101014;
+        background: white;
+      }
+      #open.focus,
+      .action.focus {
+        background: #e50920;
+        color: white;
+        box-shadow: 0 0 0 4px white;
+      }
+      #open i {
+        width: 0;
+        height: 0;
+        border-left: 24px solid currentColor;
+        border-top: 15px solid transparent;
+        border-bottom: 15px solid transparent;
+        display: inline-block;
+        vertical-align: -4px;
+        margin-right: 19px;
+      }
+      #pin span {
+        font-size: 34px;
+        margin-right: 15px;
+      }
+      #note {
+        font-size: 26px;
+        color: #ffd9dd;
+        margin-top: 19px;
+      }
+      #shelf {
+        top: 658px;
+      }
+      h2 {
+        font-size: 34px;
+        margin: 0 0 31px;
+      }
+      #pages {
+        float: right;
+        color: #bbbabe;
+        font-size: 25px;
+        letter-spacing: 2px;
+      }
+      #pages i {
+        display: inline-block;
+        height: 6px;
+        width: 38px;
+        border-radius: 6px;
+        background: #49474b;
+        margin: 0 0 6px 12px;
+      }
+      #pages .on {
+        background: #ff192d;
+      }
+      #grid {
+        white-space: nowrap;
+      }
+      .card {
+        height: 154px;
+        width: 264px;
+        text-align: center;
+        margin-right: 24px;
+        border-radius: 15px;
+        position: relative;
+        vertical-align: middle;
+        background: #222226;
+        font-size: 34px;
+        font-weight: bold;
+        letter-spacing: -1px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+      }
+      .card.focus {
+        box-shadow:
+          0 0 0 5px #fff,
+          0 0 0 9px #e50920;
+        -webkit-transform: scale(1.025);
+        transform: scale(1.025);
+      }
+      .card em {
+        position: absolute;
+        right: 16px;
+        top: 11px;
+        font-style: normal;
+        font-size: 25px;
+        color: #ff4253;
+      }
+      .netflix {
+        color: #ff1125;
+        background: linear-gradient(125deg, #300910, #160b10);
+        font-size: 40px;
+        letter-spacing: 1px;
+      }
+      .youtube {
+        background: #f6f6f7;
+        color: #171719;
+        letter-spacing: -2px;
+      }
+      .youtube i {
+        display: inline-block;
+        vertical-align: -4px;
+        background: #f00016;
+        width: 46px;
+        height: 33px;
+        border-radius: 9px;
+        margin-right: 7px;
+      }
+      .youtube i:after {
+        content: '';
+        display: block;
+        margin: 8px 0 0 18px;
+        border-left: 14px solid white;
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+      }
+      .disney {
+        background: linear-gradient(140deg, #05204b, #094e58);
+        font:
+          italic bold 44px Georgia,
+          serif;
+      }
+      .prime {
+        background: #102842;
+        color: #83d5ff;
+      }
+      .spotify {
+        background: #232329;
+      }
+      .spotify i {
+        display: inline-block;
+        border-radius: 50%;
+        background: white;
+        width: 38px;
+        height: 38px;
+        vertical-align: -8px;
+        margin-right: 8px;
+        position: relative;
+      }
+      .spotify i b {
+        position: absolute;
+        border-top: 3px solid #222228;
+        border-radius: 50%;
+        top: 10px;
+        left: 6px;
+        width: 26px;
+        height: 12px;
+        -webkit-transform: rotate(9deg);
+        transform: rotate(9deg);
+      }
+      .spotify i b + b {
+        top: 16px;
+        width: 23px;
+        left: 7px;
+      }
+      .spotify i b + b + b {
+        top: 22px;
+        width: 20px;
+        left: 8px;
+      }
+      .mubi {
+        letter-spacing: 4px;
+        background: #282342;
+      }
+      .vimeo {
+        color: #81d8ff;
+        font-style: italic;
+      }
+      .ntv {
+        background: #19233e;
+        color: #ffd688;
+      }
+      .blue {
+        background: #163965;
+      }
+      .radio {
+        background: #631a38;
+      }
+      .digi {
+        background: #453354;
+        font-size: 28px;
+      }
+      footer {
+        top: 942px;
+        border-top: 1px solid #323135;
+        padding-top: 30px;
+        font-size: 25px;
+        color: #b7b6be;
+      }
+      footer span {
+        margin-right: 39px;
+      }
+      footer b {
+        font-weight: normal;
+        color: white;
+        margin-right: 10px;
+      }
+      #next {
+        float: right;
+        background: none;
+        font-size: 25px;
+        color: white;
+      }
+      #weather {
+        font-size: 27px;
+        background: transparent;
+        padding: 0 28px 0 0;
+        margin-right: 28px;
+        border-right: 1px solid #ffffff66;
+      }
+      #weather svg {
+        vertical-align: -8px;
+        margin-right: 12px;
+      }
+      #panel {
+        position: absolute;
+        display: none;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background: rgba(5, 4, 8, 0.77);
+      }
+      #sheet {
+        position: absolute;
+        right: 78px;
+        top: 55px;
+        width: 825px;
+        height: 970px;
+        background: linear-gradient(150deg, #39151c, #19191e 38%, #111115);
+        border: 1px solid #524147;
+        border-radius: 30px;
+        padding: 48px 55px;
+        font-size: 28px;
+      }
+      #sheet h2 {
+        margin: 0 0 18px;
+        font-size: 37px;
+      }
+      #sheet h2 small {
+        font-size: 25px;
+        color: #cebfc2;
+        font-weight: normal;
+      }
+      #close {
+        float: right;
+        background: #e50920;
+        border-radius: 9px;
+        padding: 12px 25px;
+        font-size: 25px;
+        font-weight: bold;
+      }
+      #temp {
+        font-size: 80px;
+        letter-spacing: -3px;
+        margin-right: 25px;
+      }
+      #conditions {
+        font-size: 35px;
+      }
+      #detail,
+      #stamp,
+      #tip {
+        color: #d6ced0;
+        font-size: 24px;
+        margin: 12px 0 22px;
+      }
+      .line {
+        height: 59px;
+        line-height: 59px;
+        border-bottom: 1px solid #41363c;
+        color: #d3cdd1;
+      }
+      .line b {
+        float: right;
+        color: white;
+        font-size: 27px;
+      }
+      #sheet h3 {
+        font-size: 32px;
+        border-left: 5px solid #fd2138;
+        padding-left: 17px;
+        margin: 34px 0 8px;
+      }
+      #forecast {
+        height: 177px;
+      }
+      #tip {
+        margin-top: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="screen">
+      <header>
+        <div id="clock">
+          <button id="weather">
+            <svg
+              width="39"
+              height="35"
+              viewBox="0 0 40 36"
+              fill="none"
+              stroke="white"
+              stroke-width="2.5"
+            >
+              <path d="M10 30a8 8 0 0 1 0-16 11 11 0 0 1 21 2 7 7 0 0 1 0 14Z" /></svg
+            >Akçaabat <span id="mini"></span></button
+          ><span id="date"></span><span id="time"></span>
+        </div>
+        <span id="brand"><i></i><i></i><i></i></span>SALON
+      </header>
+      <div id="hero">
+        <div id="category"></div>
+        <h1 id="name"></h1>
+        <button class="action" id="open"><i></i>Uygulamayı aç</button
+        ><button class="action" id="pin"></button
+        ><button class="action" id="info">Hava ve sistem</button>
+        <div id="note" role="status"></div>
+      </div>
+      <div id="shelf">
+        <div id="pages"></div>
+        <h2 id="section"></h2>
+        <div id="grid"></div>
+      </div>
+      <footer>
+        <button id="next"></button><span><b>← →</b> Gezin</span
+        ><span><b>↑ ↓</b> Satır değiştir</span><span><b>OK</b> Seç</span
+        ><span><b>Geri</b> <span id="exitText">Çık</span></span>
+      </footer>
+      <div id="panel" role="dialog" aria-label="Hava ve sistem">
+        <div id="sheet">
+          <button id="close">Geri</button>
+          <h2>Akçaabat <small> / Trabzon</small></h2>
+          <b id="temp">—</b><span id="conditions">Hava durumu</span>
+          <div id="detail">Tahmin alınıyor…</div>
+          <div id="forecast"></div>
+          <div id="stamp">Open-Meteo</div>
+          <h3>Sistem</h3>
+          <div class="line"><b id="model">—</b>Model</div>
+          <div class="line"><b id="fw">—</b>Yazılım</div>
+          <div class="line"><b id="os">—</b>Platform</div>
+          <div class="line"><b id="res">—</b>Uygulama ekranı</div>
+          <div id="tip">OK ile yenile &nbsp; · &nbsp; Geri ile kapat</div>
+        </div>
+      </div>
+    </div>
+    <script src="$WEBAPIS/webapis/webapis.js"></script>
+    <script>
+      (function () {
+        'use strict';
+        var entries = [
+          ['Netflix', 'RN1MCdNq8t.Netflix', 'netflix', 'FİLM VE DİZİ', 'NETFLIX'],
+          ['YouTube', '9Ur5IzDKqV.TizenYouTube', 'youtube', 'VİDEO', '<i></i>YouTube'],
+          ['Disney+', 'MCmYXNxgcu.DisneyPlus', 'disney', 'FİLM VE DİZİ', 'Disney+'],
+          [
+            'Prime Video',
+            'evKhCgZelL.AmazonIgnitionLauncher2',
+            'prime',
+            'FİLM VE DİZİ',
+            'prime video'
+          ],
+          [
+            'Spotify',
+            'rJeHak5zRg.Spotify',
+            'spotify',
+            'MÜZİK',
+            '<i><b></b><b></b><b></b></i>Spotify'
+          ],
+          ['MUBI', 'dChOJK7EJA.mubi', 'mubi', 'SİNEMA', 'MUBI'],
+          ['Vimeo', 'JtPoChZbf4.Vimeo', 'vimeo', 'VİDEO', 'vimeo'],
+          ['Karnaval', 'QA682doOgY.RealKarnival', 'radio', 'RADYO', 'Karnaval'],
+          ['NTV Haber', 'RFNTTrdJK2.PlayerHTML5', 'ntv', 'HABER', 'NTV Haber'],
+          ['BluTV', '9F7j6WBeeB.BluTV', 'blue', 'FİLM VE DİZİ', 'BluTV'],
+          ['Digiturk Play', 'jkKFsINLGQ.DigiturkPlay', 'digi', 'YAYIN', 'Digiturk Play'],
+          ['TV Kılavuzu', '3xjfiob2w9.Emanual', 'manual', 'YARDIM', 'e-Manual']
+        ];
+        function get(id) {
+          return document.getElementById(id);
+        }
+        function read(k) {
+          try {
+            return localStorage.getItem(k);
+          } catch (e) {
+            return null;
+          }
+        }
+        function save(k, v) {
+          try {
+            localStorage.setItem(k, v);
+          } catch (e) {}
+        }
+        function indexOf(id) {
+          for (var a = 0; a < entries.length; a++) if (entries[a][1] === id) return a;
+          return -1;
+        }
+        var favorite = read('favorite'),
+          pos = 0,
+          action = -1,
+          page = -1,
+          busy = false,
+          grid = get('grid');
+        function order() {
+          if (indexOf(favorite) >= 0) entries.unshift(entries.splice(indexOf(favorite), 1)[0]);
+        }
+        var original = entries.slice();
+        order();
+        pos = Math.max(0, indexOf(read('last')));
+        function paint() {
+          var current = entries[pos],
+            row = Math.floor(pos / 6),
+            j;
+          if (row !== page) {
+            page = row;
+            grid.innerHTML = '';
+            for (j = row * 6; j < row * 6 + 6; j++) {
+              var card = document.createElement('button');
+              card.innerHTML = entries[j][4] + (entries[j][1] === favorite ? '<em>★</em>' : '');
+              card.setAttribute('aria-label', entries[j][0]);
+              card.onclick = (function (idx) {
+                return function () {
+                  pos = idx;
+                  action = -1;
+                  paint();
+                  launch();
+                };
+              })(j);
+              grid.appendChild(card);
+            }
+            get('section').textContent = row ? 'Diğer uygulamalar' : 'Hızlı erişim';
+            get('pages').innerHTML =
+              '0' +
+              (row + 1) +
+              ' / 02 &nbsp;<i class="' +
+              (row ? '' : 'on') +
+              '"></i><i class="' +
+              (row ? 'on' : '') +
+              '"></i>';
+            get('next').textContent = row
+              ? '↑  Hızlı erişim    ↓  İşlemler'
+              : '↓  Diğer uygulamalar';
+          }
+          for (j = 0; j < 6; j++)
+            grid.children[j].className =
+              'card ' + entries[row * 6 + j][2] + (action < 0 && j === pos % 6 ? ' focus' : '');
+          get('name').textContent = current[0];
+          get('category').textContent = current[3];
+          get('open').className = 'action' + (action === 0 ? ' focus' : '');
+          get('info').className = 'action' + (action === 2 ? ' focus' : '');
+          get('pin').className = 'action' + (action === 1 ? ' focus' : '');
+          get('pin').innerHTML =
+            current[1] === favorite
+              ? '<span>★</span>Sabitlemeyi kaldır'
+              : '<span>☆</span>Başa sabitle';
+          get('exitText').textContent = action < 0 ? 'Çık' : 'Uygulamalara dön';
+          get('note').textContent = '';
+        }
+        function pin() {
+          var id = entries[pos][1];
+          favorite = favorite === id ? '' : id;
+          save('favorite', favorite);
+          entries.sort(function (a, b) {
+            return original.indexOf(a) - original.indexOf(b);
+          });
+          order();
+          pos = indexOf(id);
+          action = -1;
+          page = -1;
+          save('last', id);
+          paint();
+          get('note').textContent = favorite ? 'İlk sıraya sabitlendi.' : 'Sabitleme kaldırıldı.';
+        }
+        function launch() {
+          if (busy) return;
+          var item = entries[pos];
+          save('last', item[1]);
+          if (!window.tizen) {
+            get('note').textContent = 'Önizleme · ' + item[0] + ' TV’de açılır.';
+            return;
+          }
+          busy = true;
+          get('note').textContent = item[0] + ' açılıyor…';
+          function fail() {
+            busy = false;
+            get('note').textContent = 'Açılamadı. Uygulamanın hâlâ yüklü olduğunu kontrol et.';
+          }
+          try {
+            window.tizen.application.launch(
+              item[1],
+              function () {
+                busy = false;
+                get('note').textContent = '';
+              },
+              fail
+            );
+          } catch (e) {
+            fail();
+          }
+        }
+        get('open').onclick = launch;
+        get('pin').onclick = pin;
+        get('next').onclick = function () {
+          pos = (pos + 6) % 12;
+          action = -1;
+          paint();
+        };
+        document.onkeydown = function (e) {
+          var k = e.keyCode;
+          if (visible) {
+            e.preventDefault();
+            if (k === 27 || k === 10009) hideInfo();
+            else if (k === 13 && !e.repeat) refresh();
+            return;
+          }
+          if (k === 37 || k === 39) {
+            if (action >= 0) action = Math.max(0, Math.min(2, action + (k === 37 ? -1 : 1)));
+            else pos = page * 6 + (((pos % 6) + (k === 37 ? 5 : 1)) % 6);
+          } else if (k === 38) {
+            if (action < 0) {
+              if (page) pos -= 6;
+              else action = 0;
+            }
+          } else if (k === 40) {
+            if (action >= 0) action = -1;
+            else if (!page) pos += 6;
+            else action = 0;
+          } else if (k === 13) {
+            e.preventDefault();
+            if (!e.repeat) {
+              if (action === 2) showInfo();
+              else if (action === 1) pin();
+              else launch();
+            }
+            return;
+          } else if (k === 27 || k === 10009) {
+            if (action >= 0) action = -1;
+            else {
+              if (window.tizen) window.tizen.application.getCurrentApplication().exit();
+              return;
+            }
+          } else return;
+          e.preventDefault();
+          paint();
+        };
+        function resize() {
+          var z = Math.min(innerWidth / 1920, innerHeight / 1080),
+            s = get('screen').style;
+          s.left = (innerWidth - 1920 * z) / 2 + 'px';
+          s.top = (innerHeight - 1080 * z) / 2 + 'px';
+          s.webkitTransform = s.transform = 'scale(' + z + ')';
+        }
+        function clock() {
+          var d = new Date();
+          get('date').textContent =
+            d.getDate() +
+            ' ' +
+            'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ')[
+              d.getMonth()
+            ];
+          get('time').textContent =
+            ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+        }
+        var visible = false,
+          loading = false,
+          cache = null,
+          lastAttempt = 0;
+        function hideInfo() {
+          visible = false;
+          get('panel').style.display = 'none';
+        }
+        function showInfo() {
+          visible = true;
+          get('panel').style.display = 'block';
+          get('res').textContent = innerWidth + ' × ' + innerHeight;
+          get('model').textContent = window.tizen ? 'Bilinmiyor' : 'UE49K6500 (hedef)';
+          get('fw').textContent = window.tizen ? 'Okunamadı' : 'TV’de gösterilir';
+          get('os').textContent = window.tizen ? 'Tizen' : 'Tarayıcı önizlemesi';
+          try {
+            get('model').textContent = webapis.productinfo.getRealModel() || 'Bilinmiyor';
+          } catch (e) {}
+          try {
+            get('fw').textContent = webapis.productinfo.getFirmware() || 'Okunamadı';
+          } catch (e) {}
+          try {
+            var v = tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version');
+            if (v) get('os').textContent = 'Tizen ' + v;
+          } catch (e) {}
+          checkWeather();
+        }
+        get('close').onclick = hideInfo;
+        get('info').onclick = get('weather').onclick = showInfo;
+        function condition(n) {
+          return n === 0
+            ? 'Açık'
+            : n === 1
+              ? 'Az bulutlu'
+              : n === 2
+                ? 'Parçalı bulutlu'
+                : n === 3
+                  ? 'Kapalı'
+                  : n <= 48
+                    ? 'Sisli'
+                    : n <= 57
+                      ? 'Çisenti'
+                      : n <= 67
+                        ? 'Yağmurlu'
+                        : n <= 77
+                          ? 'Karlı'
+                          : n <= 82
+                            ? 'Sağanak'
+                            : n <= 86
+                              ? 'Kar sağanağı'
+                              : 'Gök gürültülü';
+        }
+        function deg(n) {
+          return Math.round(n) + '°';
+        }
+        function valid(d) {
+          if (!d || !d.current || !d.daily) return false;
+          var c = d.current,
+            a = d.daily;
+          function num(n) {
+            return typeof n === 'number' && isFinite(n);
+          }
+          return (
+            typeof c.time === 'string' &&
+            [
+              c.weather_code,
+              c.temperature_2m,
+              c.apparent_temperature,
+              c.relative_humidity_2m,
+              c.wind_speed_10m
+            ].every(num) &&
+            [a.temperature_2m_min, a.temperature_2m_max, a.weather_code].every(function (x) {
+              return Array.isArray(x) && x.length === 3 && x.every(num);
+            }) &&
+            Array.isArray(a.time) &&
+            a.time.length === 3 &&
+            a.time.every(function (t) {
+              return typeof t === 'string';
+            })
+          );
+        }
+        function displayWeather(stale) {
+          var d = cache && cache.data,
+            box = get('forecast');
+          box.innerHTML = '';
+          if (!d || Date.now() - cache.at > 21600000) {
+            get('mini').textContent = '';
+            get('temp').textContent = '—';
+            get('conditions').textContent = 'Veri alınamadı';
+            get('detail').textContent = 'Bağlantıyı kontrol edip OK ile tekrar dene.';
+            get('stamp').textContent = 'Open-Meteo';
+            return;
+          }
+          var c = d.current,
+            a = d.daily;
+          get('mini').textContent = stale ? '' : deg(c.temperature_2m);
+          get('temp').textContent = deg(c.temperature_2m);
+          get('conditions').textContent = condition(c.weather_code);
+          get('detail').textContent =
+            'Hissedilen ' +
+            deg(c.apparent_temperature) +
+            '     ·     Nem %' +
+            c.relative_humidity_2m +
+            '     ·     Rüzgâr ' +
+            Math.round(c.wind_speed_10m) +
+            ' km/sa';
+          for (var j = 0; j < 3; j++) {
+            var line = document.createElement('div'),
+              hi = document.createElement('b'),
+              t = a.time[j].split('-');
+            line.className = 'line';
+            hi.textContent = deg(a.temperature_2m_max[j]) + '  /  ' + deg(a.temperature_2m_min[j]);
+            line.appendChild(hi);
+            line.appendChild(
+              document.createTextNode(
+                t[2] + '.' + t[1] + '    ·    ' + condition(a.weather_code[j])
+              )
+            );
+            box.appendChild(line);
+          }
+          get('stamp').textContent =
+            'Open-Meteo  ·  ' +
+            c.time.slice(11, 16) +
+            (stale ? '  ·  Kayıtlı tahmin' : '  ·  En yüksek / en düşük');
+        }
+        function refresh() {
+          if (loading || Date.now() - lastAttempt < 5000) return;
+          lastAttempt = Date.now();
+          loading = true;
+          get('stamp').textContent = 'Open-Meteo  ·  Yenileniyor…';
+          var x = new XMLHttpRequest();
+          function fail() {
+            loading = false;
+            displayWeather(true);
+          }
+          try {
+            x.open(
+              'GET',
+              'https://api.open-meteo.com/v1/forecast?latitude=41.02&longitude=39.57&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=3&timezone=Europe%2FIstanbul',
+              true
+            );
+            x.timeout = 9000;
+            x.onerror = x.ontimeout = fail;
+            x.onload = function () {
+              try {
+                var data = JSON.parse(x.responseText);
+                if (x.status !== 200 || !valid(data)) return fail();
+                cache = { at: Date.now(), data: data };
+                save('akcaabat', JSON.stringify(cache));
+                loading = false;
+                displayWeather(false);
+              } catch (e) {
+                fail();
+              }
+            };
+            x.send();
+          } catch (e) {
+            fail();
+          }
+        }
+        function checkWeather() {
+          if (!cache || Date.now() - cache.at >= 1800000) refresh();
+        }
+        try {
+          var stored = JSON.parse(read('akcaabat'));
+          if (stored && valid(stored.data) && stored.at <= Date.now()) {
+            cache = stored;
+            displayWeather(Date.now() - cache.at >= 1800000);
+          }
+        } catch (e) {}
+        setTimeout(checkWeather, 500);
+        setInterval(checkWeather, 1800000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) checkWeather();
+        });
+        window.onresize = resize;
+        resize();
+        clock();
+        setInterval(clock, 15000);
+        paint();
+      })();
+    </script>
+  </body>
+</html>

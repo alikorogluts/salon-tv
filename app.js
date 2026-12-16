@@ -1,0 +1,485 @@
+const $ = (s) => document.querySelector(s),
+  all = (s) => [...document.querySelectorAll(s)],
+  dialog = $('dialog'),
+  c = $('#content');
+const icons = {
+  arrow: 'M5 15l7-7 7 7',
+  settings: 'M3 7h5m4 0h9M3 17h11m4 0h3M8 4h4v6H8zM14 14h4v6h-4z',
+  screen: 'M2 18V4h20v14H2m6 3h8',
+  remote: 'M7 2h10v20H7zM9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 17h4',
+  apps: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  keyboard: 'M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M7 14h10',
+  phone: 'M6 2h12v20H6zM11 19h2',
+  refresh: 'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
+  home: 'M3 11l9-8 9 8v10h-6v-7H9v7H3z',
+  back: 'M9 4l-6 6 6 6M4 10h11a5 5 0 0 1 0 10h-3',
+  power: 'M12 2v10M6 5a9 9 0 1 0 12 0',
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  source: 'M10 4h11v16H10M2 12h13m-5-5 5 5-5 5',
+  mute: 'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6',
+  play: 'M6 3l14 9-14 9z',
+  pause: 'M8 4v16M16 4v16',
+  rew: 'M12 5l-9 7 9 7zM21 5l-9 7 9 7z',
+  ff: 'M3 5l9 7-9 7zM12 5l9 7-9 7z',
+  send: 'M4 12h16m-7-7 7 7-7 7'
+};
+all('[data-icon]').forEach((b) =>
+  b.insertAdjacentHTML(
+    'afterbegin',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+      icons[b.dataset.icon] +
+      '"/></svg>'
+  )
+);
+let ip = localStorage.getItem('tv') || '192.168.1.12',
+  ws,
+  ready = false,
+  timer,
+  toastTimer,
+  info,
+  share,
+  hold,
+  repeat,
+  last = 0;
+const defaults = [
+  ['YouTube', '9Ur5IzDKqV.TizenYouTube'],
+  ['Netflix', 'RN1MCdNq8t.Netflix'],
+  ['Disney+', 'MCmYXNxgcu.DisneyPlus'],
+  ['Prime Video', 'evKhCgZelL.AmazonIgnitionLauncher2'],
+  ['Spotify', 'rJeHak5zRg.Spotify'],
+  ['MUBI', 'dChOJK7EJA.mubi']
+].map(([name, appId]) => ({ name, appId }));
+let apps = [];
+function toast(t) {
+  clearTimeout(toastTimer);
+  $('#toast').textContent = t;
+  toastTimer = setTimeout(() => ($('#toast').textContent = ''), 3100);
+}
+function popup(title, html) {
+  $('#title').textContent = title;
+  c.innerHTML = html;
+  dialog.showModal();
+}
+$('#close').onclick = () => dialog.close();
+function tab(v) {
+  document.body.dataset.view = v;
+  all('nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+  window.scrollTo(0, 0);
+}
+all('nav button').forEach((b) => (b.onclick = () => tab(b.dataset.view)));
+tab('pad');
+function state(txt, on = false) {
+  ready = on;
+  document.body.classList.toggle('online', on);
+  $('#status').textContent = txt;
+  $('#link').textContent = on ? 'Bağlı' : ws ? 'Bekliyor…' : 'Bağlan';
+  toast(txt);
+}
+function stop(t) {
+  cancelHold();
+  if (share) end();
+  const old = ws;
+  ws = null;
+  clearTimeout(timer);
+  old?.close();
+  apps = [];
+  draw();
+  state(t);
+}
+function send(params, method = 'ms.remote.control') {
+  if (!ready || ws?.readyState !== 1) {
+    toast('Önce TV’ye bağlan');
+    return false;
+  }
+  try {
+    ws.send(JSON.stringify({ method, params }));
+    return true;
+  } catch {
+    stop('Bağlantı koptu');
+    return false;
+  }
+}
+function emit(event, data) {
+  return send({ event, to: 'host', data }, 'ms.channel.emit');
+}
+function refresh() {
+  emit('ed.installedApp.get', '');
+}
+function connect() {
+  if (ws) return stop('Bağlantı kapatıldı');
+  const name = matchMedia('(pointer:coarse)').matches ? 'Salon Mobil' : 'Salon Mac';
+  try {
+    let s = (ws = new WebSocket(
+      'ws://' +
+        ip +
+        ':8001/api/v2/channels/samsung.remote.control?name=' +
+        encodeURIComponent(btoa(name))
+    ));
+    state('TV’ye bağlanılıyor');
+    timer = setTimeout(() => stop('TV yanıt vermedi. IP adresini kontrol et.'), 45000);
+    s.onopen = () => {
+      if (ws === s) state('TV’de “' + name + '” isteğine izin ver');
+    };
+    s.onerror = s.onclose = () => {
+      if (ws === s) stop('TV bağlantısı kesildi. Tekrar bağlan.');
+    };
+    s.onmessage = (e) => {
+      if (ws !== s) return;
+      try {
+        let m = JSON.parse(e.data);
+        if (m.event === 'ms.channel.connect') {
+          clearTimeout(timer);
+          state('TV bağlı · ' + ip, true);
+          refresh();
+        }
+        if (['ms.channel.unauthorized', 'ms.channel.timeOut'].includes(m.event))
+          stop('TV izin vermedi veya süre doldu');
+        if (m.event === 'ms.error') toast('TV bu komutu kabul etmedi');
+        if (m.event === 'ed.installedApp.get') {
+          let d = m.data;
+          for (let i = 0; i < 4 && !Array.isArray(d); i++)
+            d = typeof d === 'string' ? JSON.parse(d) : d?.data;
+          if (Array.isArray(d)) {
+            apps = d
+              .filter((a) => a?.appId && typeof (a.name || a.appName) === 'string')
+              .map((a) => ({ ...a, name: a.name || a.appName }));
+            draw();
+          }
+        }
+      } catch {
+        toast('TV yanıtı okunamadı');
+      }
+    };
+  } catch {
+    stop('Tarayıcı bağlantıya izin vermedi');
+  }
+}
+$('#link').onclick = connect;
+$('#refresh').onclick = refresh;
+function launch(a, url = '') {
+  if (
+    emit('ed.apps.launch', {
+      appId: a.appId,
+      action_type: Number(a.appType) === 2 ? 'DEEP_LINK' : 'NATIVE_LAUNCH',
+      metaTag: url
+    })
+  )
+    toast(a.name + ' için açma isteği gönderildi');
+}
+function tile(a, label, cls) {
+  let b = document.createElement('button');
+  b.textContent = label;
+  b.className = 'tile ' + cls;
+  b.onclick = () => {
+    dialog.close();
+    launch(a);
+  };
+  return b;
+}
+function draw() {
+  const g = $('#grid');
+  g.replaceChildren();
+  defaults.forEach((a, i) =>
+    g.append(
+      tile(
+        apps.find((x) => x.name.toLowerCase().startsWith(a.name.toLowerCase().split(' ')[0])) || a,
+        ['YouTube', 'NETFLIX', 'Disney+', 'prime video', 'Spotify', 'MUBI'][i],
+        ['youtube', 'netflix', 'disney', 'prime', 'spotify', 'mubi'][i]
+      )
+    )
+  );
+}
+draw();
+$('#all').onclick = () => {
+  popup(
+    'Uygulamalar',
+    apps.length ? '' : '<p>TV henüz bir liste göndermedi. Bağlanıp yenile düğmesine dokun.</p>'
+  );
+  apps.forEach((a) => c.append(tile(a, a.name, '')));
+};
+function key(k) {
+  if (!k || Date.now() - last < 85) return;
+  if (k === 'POWER' && (!ready || !confirm('TV’ye güç komutu gönderilsin mi?'))) return;
+  if (
+    send({ Cmd: 'Click', DataOfCmd: 'KEY_' + k, Option: 'false', TypeOfRemote: 'SendRemoteKey' })
+  ) {
+    last = Date.now();
+    let b = $('[data-k="' + k + '"]');
+    if (b) {
+      b.classList.add('flash');
+      setTimeout(() => b.classList.remove('flash'), 130);
+    }
+  }
+}
+function cancelHold() {
+  clearTimeout(hold);
+  clearInterval(repeat);
+}
+const continuous = ['VOLUP', 'VOLDOWN', 'CHUP', 'CHDOWN', 'LEFT', 'RIGHT', 'UP', 'DOWN'];
+function bind(b) {
+  let k = b.dataset.k;
+  if (!continuous.includes(k)) {
+    b.onclick = () => key(k);
+    return;
+  }
+  b.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    cancelHold();
+    b.setPointerCapture(e.pointerId);
+    key(k);
+    if (ready) hold = setTimeout(() => (repeat = setInterval(() => key(k), 185)), 420);
+  };
+  b.onclick = (e) => {
+    if (e.detail === 0) key(k);
+  };
+  b.onlostpointercapture = cancelHold;
+  b.oncontextmenu = (e) => e.preventDefault();
+}
+all('[data-k]').forEach(bind);
+for (let e of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(e, cancelHold);
+const dial = $('#dial');
+let point;
+$('#mode').onclick = (e) => {
+  e.target.textContent = dial.classList.toggle('touch') ? 'Yön tuşları' : 'Kaydırma';
+};
+dial.onpointerdown = (e) => {
+  if (!dial.classList.contains('touch')) return;
+  point = [e.clientX, e.clientY];
+  dial.setPointerCapture(e.pointerId);
+};
+dial.onpointercancel = () => (point = null);
+dial.onpointerup = (e) => {
+  if (!point) return;
+  let x = e.clientX - point[0],
+    y = e.clientY - point[1];
+  point = null;
+  key(
+    Math.max(Math.abs(x), Math.abs(y)) < 20
+      ? 'ENTER'
+      : Math.abs(x) > Math.abs(y)
+        ? x > 0
+          ? 'RIGHT'
+          : 'LEFT'
+        : y > 0
+          ? 'DOWN'
+          : 'UP'
+  );
+};
+$('#numbers').onclick = () => {
+  popup(
+    'Kanal seç',
+    '<div class="tiles">' +
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 'PRECH', 0, 'ENTER']
+        .map(
+          (k) =>
+            '<button data-k="' + k + '">' + ({ PRECH: 'Önceki', ENTER: 'OK' }[k] || k) + '</button>'
+        )
+        .join('') +
+      '</div>'
+  );
+  all('#content button').forEach(bind);
+};
+const map = {
+  ArrowUp: 'UP',
+  ArrowDown: 'DOWN',
+  ArrowLeft: 'LEFT',
+  ArrowRight: 'RIGHT',
+  Enter: 'ENTER',
+  Escape: 'RETURN',
+  Backspace: 'RETURN',
+  Home: 'HOME',
+  m: 'MUTE',
+  h: 'HOME',
+  PageUp: 'CHUP',
+  PageDown: 'CHDOWN',
+  '+': 'VOLUP',
+  '=': 'VOLUP',
+  '-': 'VOLDOWN',
+  ' ': 'PLAY',
+  p: 'PAUSE'
+};
+let shortcuts = localStorage.keysOn !== '0';
+document.addEventListener('keydown', (e) => {
+  if (
+    !ready ||
+    !shortcuts ||
+    dialog.open ||
+    document.hidden ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.isComposing ||
+    e.target.matches('input,textarea,[contenteditable]')
+  )
+    return;
+  if (
+    e.target.matches('button:focus-visible') &&
+    ['Enter', ' '].includes(e.key) &&
+    !e.target.dataset.k &&
+    e.target.id !== 'link'
+  )
+    return;
+  let k = map[e.key] || (/^[0-9]$/.test(e.key) ? e.key : null);
+  if (k) {
+    e.preventDefault();
+    if (!e.repeat || continuous.includes(k)) key(k);
+  }
+});
+$('#keys').onclick = () => {
+  popup(
+    'Klavye kısayolları',
+    '<p><kbd>← ↑ → ↓</kbd> Gezin &nbsp; <kbd>Enter</kbd> Seç<br><kbd>Esc</kbd> Geri &nbsp; <kbd>H</kbd> Ana ekran<br><kbd>+ −</kbd> Ses &nbsp; <kbd>M</kbd> Sessiz<br><kbd>0–9</kbd> Kanal &nbsp; <kbd>Page Up / Down</kbd> Kanal değiştir<br><kbd>Boşluk</kbd> Oynat &nbsp; <kbd>P</kbd> Duraklat</p><p>Yalnızca bu sayfa odaktayken çalışır. Yazı alanları hariçtir.</p><button>' +
+      (shortcuts ? 'Kısayolları kapat' : 'Kısayolları aç') +
+      '</button>'
+  );
+  c.querySelector('button').onclick = () => {
+    shortcuts = !shortcuts;
+    localStorage.keysOn = shortcuts ? '1' : '0';
+    dialog.close();
+  };
+};
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  let text = $('#words').value;
+  if (!text) return;
+  let data = btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+  if (send({ Cmd: data, DataOfCmd: 'base64', TypeOfRemote: 'SendInputString' })) {
+    toast('Metin komutu gönderildi');
+    $('#words').select();
+  }
+};
+$('#settings').onclick = () => {
+  popup(
+    'TV bağlantısı',
+    '<p>Samsung UE49K6500 · Aynı Wi-Fi ağına bağlan. TV’de cihaz iznini onayla.</p><label>TV IP adresi<input id="ip" inputmode="decimal"></label><button>Kaydet ve bağlan</button>'
+  );
+  $('#ip').value = ip;
+  c.querySelector('button').onclick = () => {
+    let v = $('#ip').value.trim();
+    if (
+      !/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v) ||
+      !/^\d{1,3}(\.\d{1,3}){3}$/.test(v) ||
+      v.split('.').some((a) => +a > 255 || String(+a) !== a)
+    )
+      return alert('Geçerli bir yerel IP adresi gir.');
+    stop('');
+    ip = localStorage.tv = v;
+    dialog.close();
+    connect();
+  };
+};
+
+const post = (p, body, id = '') =>
+  fetch('/' + p, {
+    method: 'POST',
+    headers: { 'x-salon': info.key, 'x-id': id, 'x-tv': ip },
+    body,
+    keepalive: p === 'stop'
+  });
+function end() {
+  const s = share;
+  if (!s) return;
+  share = null;
+  s.stream.getTracks().forEach((t) => t.stop());
+  if (s.id) post('stop', null, s.id).catch(() => {});
+  $('#share').lastChild.textContent = 'Ekranı yansıt';
+  $('#share').style.color = '';
+  toast('Paylaşım durdu');
+}
+async function start() {
+  if (share || !ready) return toast('Önce TV’ye bağlan');
+  dialog.close();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 8 },
+      audio: false
+    });
+    const s = (share = { stream });
+    let v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.srcObject = stream;
+    stream.getVideoTracks()[0].onended = end;
+    await v.play();
+    const r = await post('start');
+    if (!r.ok) throw Error();
+    const url = await r.text();
+    if (share !== s) return;
+    s.id = url.split('/')[3];
+    $('#share').lastChild.textContent = 'Paylaşımı durdur';
+    $('#share').style.color = '#ffaaaa';
+    const canvas = document.createElement('canvas'),
+      ctx = canvas.getContext('2d');
+    async function frame() {
+      if (share !== s) return;
+      try {
+        let scale = Math.min(1, 1280 / v.videoWidth, 720 / v.videoHeight);
+        canvas.width = Math.round(v.videoWidth * scale);
+        canvas.height = Math.round(v.videoHeight * scale);
+        ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.67));
+        if (share !== s) return;
+        if (!(await post('frame', blob, s.id)).ok) throw Error();
+        if (!s.sent) {
+          s.sent = true;
+          launch(
+            apps.find((a) => /web browser|tarayıcı/i.test(a.name)) || {
+              appId: 'org.tizen.browser',
+              name: 'Web Browser'
+            },
+            url
+          );
+        }
+        setTimeout(frame, 130);
+      } catch {
+        if (share === s) end();
+      }
+    }
+    frame();
+  } catch {
+    stream?.getTracks().forEach((t) => t.stop());
+    end();
+    toast('Paylaşım başlatılamadı. Tarayıcı iznini ve TV IP’sini kontrol et.');
+  }
+}
+$('#share').onclick = () => {
+  if (share) return end();
+  if (!ready) return toast('Önce TV’ye bağlan');
+  popup(
+    'Mac ekranı · Deneysel',
+    '<p>TV tarayıcısında ses olmadan, düşük kare hızında gösterilir. Yalnızca güvendiğin ev ağında kullan. Yerel HTTP trafiği şifrelenmez. Gizli bilgiler içermeyen bir pencere seç. Durdurmak için tarayıcının paylaşım çubuğunu kullan.</p><button>Pencere seç</button>'
+  );
+  c.querySelector('button').onclick = start;
+};
+$('#phone').onclick = () => {
+  popup(
+    'Telefonda aç',
+    '<p>Aynı Wi-Fi ağına bağlan ve kamerayla QR kodu okut.</p><img src="/qr" alt="Kumanda QR kodu"><p></p>'
+  );
+  c.lastChild.textContent = info.url;
+};
+$('#phone').hidden = $('#share').hidden = true;
+if (location.hostname === '127.0.0.1')
+  fetch('/info')
+    .then((r) => r.json())
+    .then((i) => {
+      if (i.url) {
+        info = i;
+        $('#phone').hidden = false;
+        $('#share').hidden = !navigator.mediaDevices?.getDisplayMedia;
+      }
+    })
+    .catch(() => {});
+window.addEventListener('pagehide', () => {
+  cancelHold();
+  end();
+  stop('Bağlantı kapatıldı');
+});
+
+$('#salontv').onclick = () => {
+  const salon = apps.find((a) => a.name === 'Salon' || a.appId === 'SalonTV024.Salon');
+  if (ready && !salon && apps.length)
+    return toast('Salon TV listesinde görünmüyor. Kurulumdan sonra listeyi yenile.');
+  launch(salon || { appId: 'SalonTV024.Salon', name: 'Salon' });
+};

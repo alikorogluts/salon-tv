@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><meta name="theme-color" content="#0d0d10" /><meta
+    name="apple-mobile-web-app-capable"
+    content="yes"
+  /><link rel="icon" href="logo.svg" /><title>Salon · TV kumandası</title
+  ><link rel="stylesheet" href="ui.css" />
+  <body data-view="pad">
+    <header>
+      <b><img width="38" height="38" src="logo.svg" alt="" />Salon</b><small>TV KUMANDASI</small
+      ><button id="link">Bağlan</button
+      ><button id="settings" aria-label="Bağlantı ayarları" data-icon="settings"></button>
+    </header>
+    <main>
+      <section id="device">
+        <div class="scene">
+          <small>01 &nbsp; / &nbsp; SAMSUNG</small>
+          <h1>Salon TV</h1>
+          UE49K6500
+        </div>
+        <p id="status" role="status">Bağlanmak için TV’yi aç.</p>
+        <div class="row trio">
+          <button data-k="SOURCE" data-icon="source">Kaynak</button
+          ><button data-k="MENU" data-icon="menu">Menü</button
+          ><button data-k="POWER" data-icon="power">Güç</button>
+        </div>
+        <div class="row sources">
+          <button data-k="TV">Canlı TV</button><button data-k="HDMI">HDMI</button>
+        </div>
+        <div id="extras">
+          <button id="share" data-icon="screen">Ekranı yansıt</button
+          ><button id="phone" data-icon="phone">Telefonda aç</button
+          ><button id="keys" data-icon="keyboard">Klavye kısayolları</button>
+        </div>
+      </section>
+      <section id="pad">
+        <div class="heading">
+          <h2>Kumanda</h2>
+          <button id="mode">Kaydırma</button>
+        </div>
+        <div class="phonekeys">
+          <button data-k="SOURCE" data-icon="source" aria-label="Kaynak"></button
+          ><button data-k="MENU" data-icon="menu" aria-label="Menü"></button
+          ><button data-k="POWER" data-icon="power" aria-label="Güç"></button>
+        </div>
+        <div class="dial" id="dial">
+          <button data-k="UP" aria-label="Yukarı" data-icon="arrow"></button
+          ><button data-k="LEFT" aria-label="Sol" data-icon="arrow"></button
+          ><button data-k="ENTER">OK</button
+          ><button data-k="RIGHT" aria-label="Sağ" data-icon="arrow"></button
+          ><button data-k="DOWN" aria-label="Aşağı" data-icon="arrow"></button>
+        </div>
+        <div class="row mainrow">
+          <button data-k="RETURN" aria-label="Geri" data-icon="back"></button
+          ><button data-k="HOME" aria-label="Ana ekran" data-icon="home"></button
+          ><button data-k="EXIT">Çıkış</button>
+        </div>
+        <div class="row levels">
+          <div>
+            <button data-k="VOLUP" aria-label="Sesi artır">+</button>SES<button
+              data-k="VOLDOWN"
+              aria-label="Sesi azalt"
+            >
+              −
+            </button>
+          </div>
+          <div>
+            <button data-k="MUTE" data-icon="mute" aria-label="Sessiz"></button
+            ><button id="numbers">123</button>
+          </div>
+          <div>
+            <button data-k="CHUP" aria-label="Sonraki kanal">+</button>KANAL<button
+              data-k="CHDOWN"
+              aria-label="Önceki kanal"
+            >
+              −
+            </button>
+          </div>
+        </div>
+        <div class="row media">
+          <button data-k="REWIND" data-icon="rew" aria-label="Geri sar"></button
+          ><button data-k="PLAY" data-icon="play" aria-label="Oynat"></button
+          ><button data-k="PAUSE" data-icon="pause" aria-label="Duraklat"></button
+          ><button data-k="FF" data-icon="ff" aria-label="İleri sar"></button>
+        </div>
+      </section>
+      <aside>
+        <section id="apps">
+          <div class="heading">
+            <h2>Uygulamalar</h2>
+            <button id="refresh" data-icon="refresh" aria-label="Listeyi yenile"></button>
+          </div>
+          <button id="salontv"><img src="logo.svg" alt="" width="32" />Salon TV’yi aç</button>
+          <div id="grid"></div>
+          <button id="all">Tüm uygulamalar</button>
+        </section>
+        <section id="typing">
+          <h2>TV’ye yaz</h2>
+          <form>
+            <input
+              id="words"
+              maxlength="250"
+              autocomplete="off"
+              placeholder="Film veya dizi ara…"
+              aria-label="TV’ye gönderilecek metin"
+            /><button data-icon="send" aria-label="Gönder"></button>
+          </form>
+          <p>Önce TV’de bir yazı alanı aç. Metin desteği uygulamaya göre değişir.</p>
+          <div class="row">
+            <button data-k="BACKSPACE">Sil</button><button data-k="ENTER">Enter</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <nav>
+      <button data-view="pad" data-icon="remote">Kumanda</button
+      ><button data-view="apps" data-icon="apps">Uygulamalar</button
+      ><button data-view="typing" data-icon="keyboard">Yaz</button
+      ><button data-view="device" data-icon="screen">TV</button>
+    </nav>
+    <dialog>
+      <div class="heading">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Kapat">×</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

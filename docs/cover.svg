@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Salon TV">
+<defs><linearGradient id="bg"><stop stop-color="#0b0b11"/><stop offset="1" stop-color="#491321"/></linearGradient><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe3b4"/><stop offset="1" stop-color="#ff2535"/></linearGradient></defs>
+<rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+<circle cx="935" cy="153" r="110" fill="url(#sun)"/>
+<path fill="#991627" d="M520 310l138-115 79 9 76-53 56 40 49-18 101 44 88-72 93-42v205Z"/>
+<path fill="#490c1d" d="M460 320l226-79 82-39 59 22 41-9 140 45 118-61 74-10v113q0 18-18 18Z"/>
+<path fill="#0b0b11" d="M420 320l296-60 110 8 77-19 64 11 125-22 108-24v88q0 18-18 18Z"/>
+<path fill="#ff2238" d="M90 75h18l-18 60H72zm27 0h18l-18 60H99zm27 0h18l-18 60h-18z"/>
+<g font-family="Arial,sans-serif" fill="white"><text x="67" y="220" font-weight="700" font-size="82" letter-spacing="5">SALON TV</text><text x="74" y="261" font-size="19" letter-spacing="4" fill="#e7c6c8">TIZEN   /   macOS   /   WEB</text></g>
+</svg>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" /><title>Salon · Mac</title
+  ><style>
+    body {
+      background: #080a0e;
+      color: #eaff89;
+      font: 34px sans-serif;
+      text-align: center;
+      margin: 0;
+    }
+    p {
+      margin-top: 24%;
+    }
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+  </style>
+  <p>Salon · Görüntü bekleniyor</p>
+  <img alt="" />
+  <script>
+    var img = document.querySelector('img'),
+      msg = document.querySelector('p'),
+      n = 0;
+    function next() {
+      var x = new Image();
+      x.onload = function () {
+        img.parentNode.replaceChild(x, img);
+        img = x;
+        img.onload = null;
+        img.style.display = 'block';
+        n = 0;
+        setTimeout(next, 100);
+      };
+      x.onerror = function () {
+        img.style.display = 'none';
+        if (++n < 20) setTimeout(next, 600);
+        else msg.innerHTML = 'Paylaşım sona erdi';
+      };
+      x.src = 'frame?t=' + Date.now();
+    }
+    next();
+  </script>
+</html>

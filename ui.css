@@ -1,0 +1,855 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  background: #0d0d10;
+  color: #f6f7f9;
+  color-scheme: dark;
+  font:
+    15px -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  --accent: #f52238;
+  --btn: #29292e;
+  --muted: #a6acb8;
+}
+body {
+  margin: 0 auto;
+  max-width: 1220px;
+  padding: 0 32px 30px;
+}
+header,
+.heading,
+.row,
+form,
+button,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  height: 100px;
+}
+header b {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+header b:first-letter {
+  color: #ff8590;
+}
+small,
+.levels {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 650;
+}
+header small {
+  color: var(--muted);
+  margin-left: 12px;
+}
+button,
+input {
+  font: inherit;
+  border: 0;
+  border-radius: 15px;
+  min-height: 48px;
+  padding: 0 16px;
+  color: inherit;
+  background: var(--btn);
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  justify-content: center;
+  font-weight: 550;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+button svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+button:active,
+button.flash {
+  transform: scale(0.96);
+  filter: brightness(1.4);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+}
+@media (hover: hover) {
+  button:hover {
+    filter: brightness(1.19);
+  }
+}
+#link {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 24px;
+  min-height: 42px;
+}
+#link:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.online #link {
+  background: #302025;
+  color: #ff8590;
+}
+#settings,
+#refresh,
+#close {
+  padding: 0;
+  width: 42px;
+  min-height: 42px;
+  border-radius: 50%;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  gap: 18px;
+}
+section,
+dialog {
+  border: 1px solid #303339;
+  background: #19191d;
+  border-radius: 28px;
+  padding: 22px;
+  min-width: 0;
+}
+aside {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  align-content: start;
+}
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  height: 215px;
+  margin: -9px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  background: #110d10 url(gece.jpg) 78% center/cover;
+}
+.scene:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #09090cec, transparent 65%);
+}
+h1 {
+  margin: auto 0 4px;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+.heading {
+  justify-content: space-between;
+}
+p {
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 14px;
+}
+#status {
+  margin: 28px 0 18px;
+  min-height: 42px;
+}
+.online #status {
+  color: #ff8590;
+}
+.row > * {
+  flex: 1;
+}
+.trio button,
+nav button {
+  flex-direction: column;
+  font-size: 12px;
+  padding: 0;
+  min-height: 75px;
+}
+.trio button:last-child {
+  color: #ff9999;
+}
+#extras {
+  margin-top: 24px;
+}
+#extras button {
+  width: 100%;
+  background: none;
+  border-top: 1px solid #32363d;
+  border-radius: 0;
+  justify-content: start;
+  padding: 0 3px;
+  min-height: 61px;
+}
+#extras button:after {
+  content: '›';
+  margin-left: auto;
+  color: #9da4ad;
+  font-size: 22px;
+}
+#extras button svg {
+  color: var(--muted);
+}
+#mode,
+#all {
+  font-size: 13px;
+  color: #ff8590;
+  min-height: 38px;
+  background: #352028;
+}
+#all {
+  width: 100%;
+  margin-top: 14px;
+}
+.dial {
+  margin: 18px auto;
+  width: min(100%, 248px);
+  aspect-ratio: 1;
+  background: radial-gradient(#24272c 41%, #30343b 43%, #292c32);
+  box-shadow:
+    inset 0 1px 2px #ffffff30,
+    0 7px 15px #0003;
+  border-radius: 50%;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+.dial button {
+  position: absolute;
+  background: transparent;
+  width: 32%;
+  height: 30%;
+  padding: 0;
+  border-radius: 50%;
+}
+.dial [data-k='ENTER'] {
+  width: 40%;
+  height: 40%;
+  left: 30%;
+  top: 30%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px #0005;
+}
+.dial svg {
+  width: 28px;
+  height: 28px;
+}
+[data-k='UP'] {
+  left: 34%;
+  top: 0;
+}
+[data-k='DOWN'] {
+  left: 34%;
+  bottom: 0;
+}
+[data-k='DOWN'] svg {
+  transform: rotate(180deg);
+}
+[data-k='LEFT'] {
+  left: 0;
+  top: 35%;
+}
+[data-k='LEFT'] svg {
+  transform: rotate(-90deg);
+}
+[data-k='RIGHT'] {
+  right: 0;
+  top: 35%;
+}
+[data-k='RIGHT'] svg {
+  transform: rotate(90deg);
+}
+.touch {
+  border-radius: 24px;
+  background:
+    radial-gradient(#4b5059 1px, transparent 1.5px) 0 0/14px 14px,
+    #272b30;
+  display: grid;
+  place-items: center;
+  color: #ff8590;
+}
+.touch:before {
+  content: 'Kaydır · Seçmek için dokun';
+  background: #22252b;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.touch button {
+  display: none;
+}
+.levels {
+  margin: 14px 0;
+  color: var(--muted);
+  text-align: center;
+}
+.levels > div {
+  display: grid;
+  gap: 1px;
+  background: var(--btn);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.levels button {
+  color: white;
+  font-size: 24px;
+  min-height: 50px;
+}
+.levels > div:nth-child(2) {
+  gap: 10px;
+  background: transparent;
+  border-radius: 0;
+}
+.levels > div:nth-child(2) button {
+  min-height: 54px;
+  font-size: 16px;
+}
+.media button {
+  padding: 0;
+}
+.media svg {
+  width: 19px;
+}
+#grid,
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 16px;
+}
+.tile {
+  height: 62px;
+  font-size: 16px;
+  letter-spacing: -0.4px;
+  padding: 4px;
+  overflow: hidden;
+}
+.netflix {
+  color: #ff3449;
+  background: #0e0e11;
+  letter-spacing: 0.8px;
+  font-weight: 900;
+}
+.youtube {
+  background: #fafafa;
+  color: #0d0d10;
+  font-weight: 750;
+  gap: 5px;
+}
+.youtube:before {
+  content: '▶';
+  background: #f11;
+  color: white;
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+.disney {
+  background: linear-gradient(120deg, #121e52, #126472);
+  font: italic bold 19px Georgia;
+}
+.prime {
+  background: #153b57;
+  color: #8ddcff;
+}
+.spotify {
+  color: #fafafa;
+  background: #25252e;
+}
+.mubi {
+  background: #343295;
+  letter-spacing: 3px;
+}
+form {
+  margin: 18px 0 0;
+  gap: 6px;
+}
+input {
+  background: #0d0d10;
+  width: 100%;
+}
+form button {
+  background: var(--accent);
+  color: #fff;
+}
+#typing p {
+  font-size: 13px;
+}
+#typing .row button {
+  min-height: 40px;
+  font-size: 14px;
+}
+nav {
+  display: none;
+}
+dialog {
+  width: min(92vw, 435px);
+  color: inherit;
+  max-height: 87dvh;
+}
+dialog::backdrop {
+  background: #050608bd;
+  backdrop-filter: blur(6px);
+}
+#content {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+#content button {
+  width: 100%;
+  margin: 6px 0;
+}
+#content img {
+  width: 190px;
+  display: block;
+  margin: 15px auto;
+}
+#content .tiles {
+  grid-template-columns: repeat(3, 1fr);
+}
+#content .tiles button {
+  margin: 0;
+}
+#toast {
+  position: fixed;
+  bottom: 105px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f8f5f7;
+  color: #141716;
+  border-radius: 20px;
+  padding: 12px 18px;
+  width: max-content;
+  max-width: 90vw;
+  pointer-events: none;
+  box-shadow: 0 5px 22px #0006;
+  z-index: 9;
+}
+#toast:empty {
+  display: none;
+}
+#stop {
+  background: #ffaaaa;
+  color: black;
+}
+kbd {
+  color: #ff8590;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1000px) {
+  body {
+    padding: 0 14px 24px;
+  }
+  main {
+    gap: 10px;
+  }
+  section {
+    padding: 15px;
+  }
+  .trio {
+    gap: 5px;
+  }
+  .tile {
+    font-size: 13px;
+  }
+}
+@media (max-width: 850px) {
+  body {
+    padding: 0 14px calc(91px + env(safe-area-inset-bottom));
+    max-width: 485px;
+  }
+  header small,
+  section {
+    display: none;
+  }
+  header {
+    height: 70px;
+  }
+  header b {
+    font-size: 23px;
+  }
+  main,
+  aside {
+    display: block;
+  }
+  body[data-view='pad'] #pad,
+  body[data-view='apps'] #apps,
+  body[data-view='typing'] #typing,
+  body[data-view='device'] #device {
+    display: block;
+  }
+  nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #181b20f7;
+    justify-content: center;
+    border-top: 1px solid #333740;
+    padding-bottom: env(safe-area-inset-bottom);
+    gap: 0;
+  }
+  nav button {
+    width: 24%;
+    max-width: 120px;
+    min-height: 70px;
+    background: none;
+    color: var(--muted);
+    gap: 5px;
+    font-size: 11px;
+  }
+  nav .active {
+    color: #ff8590;
+  }
+  .dial {
+    width: clamp(178px, 31dvh, 278px);
+    margin: 12px auto;
+  }
+  .levels {
+    margin: 10px 0;
+  }
+  #pad {
+    border: 0;
+    background: none;
+    padding: 0 8px;
+  }
+  #grid .tile {
+    height: 82px;
+    font-size: 18px;
+  }
+  #typing input {
+    font-size: 16px;
+  }
+}
+@media (max-height: 730px) and (max-width: 850px) {
+  header {
+    height: 56px;
+  }
+  .levels button {
+    min-height: 40px;
+  }
+  .levels > div:nth-child(2) button {
+    min-height: 44px;
+  }
+  .dial {
+    width: clamp(160px, 28dvh, 205px);
+    margin: 7px auto;
+  }
+  .row button {
+    min-height: 42px;
+  }
+}
+.sources {
+  margin-top: 10px;
+}
+.sources button {
+  min-height: 42px;
+  font-size: 14px;
+}
+#extras {
+  margin-top: 14px;
+}
+#extras button {
+  min-height: 54px;
+}
+#toast {
+  bottom: calc(88px + env(safe-area-inset-bottom));
+}
+.levels button {
+  touch-action: none;
+}
+header b {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+header b img {
+  border-radius: 10px;
+}
+#link,
+form button {
+  background: #db1028;
+  color: white;
+}
+#salontv {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 46px;
+  background: #2c2024;
+  color: #fff3f3;
+  font-size: 14px;
+}
+#salontv img {
+  border-radius: 8px;
+}
+.online #link:before {
+  background: #ff344b;
+}
+#grid {
+  margin-top: 10px;
+}
+#grid .tile {
+  height: 54px;
+}
+.phonekeys {
+  display: none;
+}
+.dial [data-k='ENTER'] {
+  background: linear-gradient(150deg, #fa2838, #b4031a);
+  box-shadow:
+    0 8px 20px #09060b85,
+    inset 0 1px 1px #ff7a7a;
+}
+.dial {
+  background: radial-gradient(#131317 0 30%, #29292d 31%, #323236 58%, #1e1e23 74%);
+  box-shadow:
+    inset 0 1px 2px #ffffff30,
+    0 9px 24px #0005;
+}
+.touch {
+  background:
+    radial-gradient(#505058 1px, transparent 1.5px) 0 0/14px 14px,
+    #202023;
+}
+#mode,
+#all {
+  min-height: 44px;
+}
+#mode {
+  color: #ffb5bd;
+}
+#refresh,
+#settings,
+#close {
+  min-width: 44px;
+  min-height: 44px;
+}
+#typing input {
+  font-size: 16px;
+}
+.mainrow button {
+  border-radius: 28px;
+}
+@media (max-width: 850px) {
+  body {
+    background: radial-gradient(ellipse 85% 36% at 45% 0%, #34141f, #0d0d10);
+    min-height: 100dvh;
+  }
+  header {
+    height: 68px;
+  }
+  header b {
+    font-size: 22px;
+  }
+  header b img {
+    width: 32px;
+    height: 32px;
+  }
+  #link {
+    padding: 0 14px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+  #pad {
+    position: relative;
+    padding: 0 4px;
+  }
+  #pad .heading h2 {
+    display: none;
+  }
+  #pad .heading {
+    height: 54px;
+    justify-content: flex-end;
+  }
+  #mode {
+    padding: 0 12px;
+    background: #292429;
+    color: #ffd8df;
+    border-radius: 22px;
+  }
+  .phonekeys {
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    top: 5px;
+    left: 4px;
+  }
+  .phonekeys button {
+    width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    padding: 0;
+    background: #28252a;
+  }
+  .phonekeys button:last-child {
+    color: #ff5969;
+    background: #3b151e;
+  }
+  .dial {
+    width: min(77vw, 33dvh, 306px);
+    margin: clamp(8px, 2dvh, 24px) auto;
+  }
+  .dial button {
+    touch-action: none;
+  }
+  .mainrow button {
+    min-height: 50px;
+    background: #242429;
+  }
+  .mainrow [data-k='HOME'] {
+    background: #efeff2;
+    color: #141418;
+  }
+  .levels {
+    gap: 14px;
+    margin: 15px 0;
+  }
+  .levels > div {
+    border-radius: 28px;
+    background: #232327;
+  }
+  .levels button {
+    background: transparent;
+    min-height: clamp(44px, 6.6dvh, 66px);
+  }
+  .levels > div:nth-child(2) button {
+    background: #29292f;
+    border-radius: 26px;
+    min-height: clamp(46px, 6.9dvh, 70px);
+  }
+  .media {
+    background: #1b1b20;
+    border-radius: 33px;
+    gap: 4px;
+    padding: 3px;
+  }
+  .media button {
+    background: none;
+    min-height: 46px;
+  }
+  nav button {
+    min-height: 67px;
+  }
+  nav .active {
+    color: #ff5867;
+  }
+  nav {
+    background: #141419;
+  }
+  #grid .tile {
+    height: 82px;
+  }
+  #apps,
+  #typing {
+    background: none;
+    border: 0;
+    padding: 16px 4px;
+  }
+  #salontv {
+    min-height: 62px;
+    font-size: 17px;
+  }
+  #all {
+    min-height: 50px;
+  }
+  #toast {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    font-size: 14px;
+  }
+  #extras button {
+    min-height: 60px;
+  }
+}
+@media (max-width: 850px) and (max-height: 740px) {
+  header {
+    height: 55px;
+  }
+  .dial {
+    width: min(70vw, 29dvh);
+    margin: 6px auto;
+  }
+  .levels {
+    margin: 9px 0;
+  }
+  .mainrow button,
+  .media button {
+    min-height: 44px;
+  }
+  nav button {
+    min-height: 60px;
+  }
+}
+@media (max-width: 850px) and (max-height: 620px) {
+  .dial {
+    width: 156px;
+  }
+  .levels {
+    margin: 6px 0;
+  }
+  .mainrow button,
+  .media button {
+    min-height: 44px;
+  }
+  .levels button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 850px) and (orientation: landscape) and (max-height: 530px) {
+  body {
+    max-width: 800px;
+  }
+  #pad {
+    grid-template-columns: 42% 1fr;
+    gap: 6px 15px;
+  }
+  body[data-view='pad'] #pad {
+    display: grid;
+  }
+  .dial {
+    grid-column: 1;
+    grid-row: 1/5;
+    width: min(34vw, 54dvh);
+    align-self: center;
+  }
+  .phonekeys {
+    left: calc(42% + 16px);
+  }
+  #pad .heading,
+  .mainrow,
+  .levels,
+  .media {
+    grid-column: 2;
+  }
+  .levels {
+    margin: 0;
+  }
+}

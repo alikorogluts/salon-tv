@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.salon.kumanda</string>
+<key>CFBundleName</key><string>Salon</string>
+<key>CFBundleExecutable</key><string>Salon</string>
+<key>CFBundleIconFile</key><string>Salon.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>NSLocalNetworkUsageDescription</key><string>Telefonun kumandayı açması ve TV’ye görüntü aktarımı için yerel ağ erişimi gerekir.</string>
+</dict></plist>
