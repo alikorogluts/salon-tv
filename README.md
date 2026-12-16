@@ -36,7 +36,7 @@ Mac’te [kumandayı aç](http://127.0.0.1:8731/), ayarlardan TV’nin IP adresi
 | `./TV-Kur.command` | Samsung TV profiliyle imzalama, kurulum ve çalıştırma |
 | `./TV-Acilis.command` | Mac üzerinden açılış takibi |
 
-**Donanım durumu** · Tarayıcı ve Mac testleri tamamlandı. Fiziksel TV’de imzalı kurulum, uygulama başlatma ve güç döngüsü doğrulaması bekliyor. Salon Smart Hub’ı değiştirmez.
+**Donanım durumu** · Tarayıcı ve Mac testleri tamamlandı. UE49K6500 üzerinde imzalı kurulum ve SDB ile başlatma doğrulandı. Güç döngüsü testi bekliyor. Salon Smart Hub’ı değiştirmez.
 
 ## Git ile güncelleme
 

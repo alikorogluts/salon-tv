@@ -82,14 +82,51 @@ function launch(ip) {
   ws.onerror = () => console.log('TV bağlantısı kurulamadı.');
   ws.onclose = () => clearTimeout(timer);
 }
+const run = require('node:util').promisify(require('node:child_process').execFile);
+const sdb = require('node:path').join(require('node:os').homedir(), 'tizen-studio/tools/sdb');
+
+async function bridge(...args) {
+  const result = await run(sdb, args, { timeout: 8000 });
+  return result.stdout;
+}
+function deviceState(list, address) {
+  const row = list.split(/\r?\n/).map(line => line.trim().split(/\s+/))
+    .find(parts => parts[0] === address);
+  if (!row || row[1] !== 'device') return false;
+  return row[2] === 'UE49K6500' ? true : 'other';
+}
+async function attached(address, reconnect = false) {
+  try {
+    let state = deviceState(await bridge('devices'), address);
+    if (!state && reconnect) {
+      await bridge('connect', address);
+      state = deviceState(await bridge('devices'), address);
+    }
+    return state;
+  } catch { return false; }
+}
+async function launchDevice(address) {
+  if (await attached(address) !== true) throw Error('TV modeli doğrulanamadı.');
+  const result = await bridge('-s', address, 'shell', '0', 'was_execute', app);
+  if (!result.includes('app_id[' + app + '] launched')) throw Error('TV açılışı doğrulamadı.');
+  console.log('TV Salon uygulamasını başlattı.');
+}
 async function watch(ip) {
   if (!net.isIPv4(ip) || !ip.startsWith('192.168.1.')) throw Error('TV adresi geçersiz');
   if (typeof WebSocket === 'undefined') throw Error('Node.js 22.4+ gerekiyor');
   const changed = transition();
+  const address = ip + ':26101';
+  const useBridge = process.argv.includes('--sdb') || (await attached(address)) === true;
+  console.log('Açılış takibi', ip, useBridge ? 'SDB' : 'WebSocket');
   while (true) {
-    if (changed(await power(ip))) launch(ip);
+    const state = useBridge ? await attached(address, true) : await power(ip);
+    if (changed(state)) {
+      if (useBridge) {
+        try { await launchDevice(address); } catch (error) { console.error(error.message); }
+      } else launch(ip);
+    }
     await new Promise((done) => setTimeout(done, 5000));
   }
 }
-module.exports = { transition, power, watch };
+module.exports = { transition, power, watch, deviceState, attached, launchDevice };
 if (require.main === module) watch(process.argv[2] || '192.168.1.12');

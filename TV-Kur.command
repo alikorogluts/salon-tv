@@ -28,6 +28,6 @@ cp tv/{config.xml,index.html,icon.png,gece.jpg} "$out/src/"
 test -s "$out/Salon.wgt"
 "$cli" install -s "$addr" -n Salon.wgt -- "$out"
 "$sdb" -s "$addr" shell 0 applist | grep -F SalonTV024.Salon || { echo 'Kurulum doğrulanamadı. Tizen Device Manager içinden Permit to install applications ayarını kontrol et.';exit 1; }
-"$cli" run -s "$addr" -p SalonTV024
+node -e 'require("./acilis.cjs").launchDevice(process.argv[1])' "$addr"
 echo "Açılış takibi başladı. Durdurmak için Control+C."
 exec node acilis.cjs "$tvIP"
