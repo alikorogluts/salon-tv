@@ -20,3 +20,6 @@ Sağ ve sol ile uygulamayı seç, OK ile aç. Aşağı ile ikinci sıraya, yukar
 
 ## Hava ve sistem
 İlk sırada ↑ → → OK ile açılır. Akçaabat merkez tahmini için Open-Meteo (https://open-meteo.com/) kullanılır. Konum sabit, cihazın konumu istenmez. Tahmin uygulama açıkken yarım saatte bir yenilenir. İnternet kesilirse en fazla 6 saatlik kayıtlı veri gösterilir. OK ile yenile, Geri ile kapat. Sistem bilgileri cihazın desteklediği ölçüde okunur.
+
+## TV’de Kumanda QR
+QR kod Mac’in kurulum anındaki yerel IP adresini içerir. Telefon, Mac ve TV aynı güvenilir ağda olmalı. Mac’te Salon çalışırken ilk uygulama sırasında ↑ → → → OK ile paneli aç. Kodu okut, telefonda Bağlan’a bas ve TV izin isterse onayla. Mac’in IP adresi değişirse kodu yeniden üretmek için TV-Kur.command ile güncelle veya Mac’te Telefonda aç düğmesini kullan. QR sunucusu dışarıdan çağrılmaz.

@@ -24,6 +24,7 @@ read "name?Samsung TV imza profilinin adını gir: "
 out=$(mktemp -d)
 mkdir "$out/src"
 cp tv/{config.xml,index.html,icon.png,gece.jpg} "$out/src/"
+node scripts/remote-qr.cjs "$out/src/remote.js"
 "$cli" package -t wgt -s "$name" -o "$out" -- "$out/src"
 test -s "$out/Salon.wgt"
 "$cli" install -s "$addr" -n Salon.wgt -- "$out"

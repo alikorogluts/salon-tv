@@ -4,7 +4,7 @@
 
 Samsung TV için kumandayla gezilebilen bir ana ekran ve aynı ağdaki telefon veya Mac üzerinden çalışan bir web kumandası. İki bileşen birbirinden bağımsız çalışır.
 
-**Sürüm 1.1.0** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
+**Sürüm 1.2.0** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
 
 [Kurulum](docs/kurulum.md) · [Sertifika sorunları](docs/sertifika.md) · [Değişiklikler](CHANGELOG.md)
 
@@ -22,6 +22,7 @@ Mac’te [kumandayı aç](http://127.0.0.1:8731/), ayarlardan TV’nin IP adresi
 | --- | --- |
 | Web kumandası | Telefon için kaydırma, sayı ve medya tuşları. Bilgisayar için klavye kısayolları ve metin girişi. |
 | Salon TV | 12 kısayol, favori sabitleme, son seçimi hatırlama, saat ve tarih. Yalnızca yüklü uygulamalar başlatılabilir. |
+| Kumanda QR | İlk sırada ↑ → → → OK ile kodu aç. Aynı Wi-Fi ağında telefon kamerasıyla okut ve Bağlan’a dokun. Geri ile kapat. |
 | Hava ve sistem | İlk sıradan ↑ → → OK ile Akçaabat tahmini ve cihaz özelliklerini aç. Geri ile kapat. |
 | Mac uygulaması | Swift başlatıcı yerel sunucuyu açar. Chrome ile deneysel görüntü aktarımı sessizdir ve yaklaşık 5–7 kare/sn çalışır. |
 | Açılış takibi | Mac açıkken ağdaki güç değişimini izleyip TV’ye bir açma isteği yollar. Ağ kesintisi de açılış gibi algılanabilir. |

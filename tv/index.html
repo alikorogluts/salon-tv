@@ -397,6 +397,15 @@
       #tip {
         margin-top: 24px;
       }
+    #pair { display:none; position:absolute; top:0; right:0; bottom:0; left:0; background:rgba(4,3,7,.86) }
+      #pairBox { position:absolute; top:205px; left:245px; width:1430px; height:670px; padding:88px; border-radius:36px; border:2px solid #55333b; background:linear-gradient(120deg,#341219,#16151b 58%); }
+      #pairCode {float:right; background:white; border-radius:20px; margin-left:48px}
+      #pairBox h2 {font-size:57px; margin:25px 0 32px; letter-spacing:-2px}
+      #pairBox p {font-size:31px; line-height:1.46; color:#eee5e6; margin:16px 0}
+      #pairBox small {font-size:24px;letter-spacing:4px; font-weight:bold; color:#ff6875}
+      #pairUrl {display:block; font-size:31px; margin:34px 0; color:white}
+      #pairBack {background:#dc1025; font-size:28px; border-radius:9px; padding:16px 38px}
+      #pairOpen svg {vertical-align:-5px; margin-right:15px}
     </style>
   </head>
   <body>
@@ -423,7 +432,8 @@
         <h1 id="name"></h1>
         <button class="action" id="open"><i></i>Uygulamayı aç</button
         ><button class="action" id="pin"></button
-        ><button class="action" id="info">Hava ve sistem</button>
+        ><button class="action" id="info">Hava ve sistem</button
+        ><button class="action" id="pairOpen"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 2h10v10H2zM20 2h10v10H20zM2 20h10v10H2zM18 18h6v6h6v7M18 25v5h6M30 17v4"/></svg>Kumanda QR</button>
         <div id="note" role="status"></div>
       </div>
       <div id="shelf">
@@ -436,6 +446,17 @@
         ><span><b>↑ ↓</b> Satır değiştir</span><span><b>OK</b> Seç</span
         ><span><b>Geri</b> <span id="exitText">Çık</span></span>
       </footer>
+      <div id="pair" role="dialog" aria-label="Telefonu kumanda olarak kullan">
+        <div id="pairBox">
+          <canvas id="pairCode" width="492" height="492"></canvas>
+          <small>SALON &nbsp; / &nbsp; MOBİL KUMANDA</small>
+          <h2>Telefonla kontrol et</h2>
+          <p>Mac’te Salon açıkken telefonunu aynı<br>Wi-Fi ağına bağla ve QR kodu okut.</p>
+          <p>Telefonda <strong>Bağlan</strong>’a dokun. TV izin<br>isterse bağlantıyı onayla.</p>
+          <b id="pairUrl"></b>
+          <button id="pairBack">Geri</button>
+        </div>
+      </div>
       <div id="panel" role="dialog" aria-label="Hava ve sistem">
         <div id="sheet">
           <button id="close">Geri</button>
@@ -453,6 +474,7 @@
         </div>
       </div>
     </div>
+    <script src="remote.js"></script>
     <script src="$WEBAPIS/webapis/webapis.js"></script>
     <script>
       (function () {
@@ -554,6 +576,7 @@
           get('name').textContent = current[0];
           get('category').textContent = current[3];
           get('open').className = 'action' + (action === 0 ? ' focus' : '');
+          get('pairOpen').className = 'action' + (action === 3 ? ' focus' : '');
           get('info').className = 'action' + (action === 2 ? ' focus' : '');
           get('pin').className = 'action' + (action === 1 ? ' focus' : '');
           get('pin').innerHTML =
@@ -612,8 +635,39 @@
           action = -1;
           paint();
         };
+        var pairing = false;
+        function showPair() {
+          var code = window.salonRemote;
+          if (!code) {
+            get('note').textContent = 'QR kodu için Mac’te TV-Kur.command çalıştır.';
+            return;
+          }
+          var ctx = get('pairCode').getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, 492, 492);
+          ctx.fillStyle = '#000';
+          for (var y = 0; y < code.rows.length; y++) {
+            for (var x = 0; x < code.rows[y].length; x++) {
+              if (code.rows[y].charAt(x) === '1') ctx.fillRect((x + 4) * 12, (y + 4) * 12, 12, 12);
+            }
+          }
+          get('pairUrl').textContent = code.url;
+          get('pair').style.display = 'block';
+          pairing = true;
+        }
+        function closePair() {
+          pairing = false;
+          get('pair').style.display = 'none';
+        }
+        get('pairOpen').onclick = showPair;
+        get('pairBack').onclick = closePair;
         document.onkeydown = function (e) {
           var k = e.keyCode;
+          if (pairing) {
+            e.preventDefault();
+            if (k === 27 || k === 10009 || (k === 13 && !e.repeat)) closePair();
+            return;
+          }
           if (visible) {
             e.preventDefault();
             if (k === 27 || k === 10009) hideInfo();
@@ -621,7 +675,7 @@
             return;
           }
           if (k === 37 || k === 39) {
-            if (action >= 0) action = Math.max(0, Math.min(2, action + (k === 37 ? -1 : 1)));
+            if (action >= 0) action = Math.max(0, Math.min(3, action + (k === 37 ? -1 : 1)));
             else pos = page * 6 + (((pos % 6) + (k === 37 ? 5 : 1)) % 6);
           } else if (k === 38) {
             if (action < 0) {
@@ -635,7 +689,8 @@
           } else if (k === 13) {
             e.preventDefault();
             if (!e.repeat) {
-              if (action === 2) showInfo();
+              if (action === 3) showPair();
+              else if (action === 2) showInfo();
               else if (action === 1) pin();
               else launch();
             }

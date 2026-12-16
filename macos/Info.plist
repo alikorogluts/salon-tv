@@ -6,6 +6,6 @@
 <key>CFBundleIconFile</key><string>Salon.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
 <key>NSLocalNetworkUsageDescription</key><string>Telefonun kumandayı açması ve TV’ye görüntü aktarımı için yerel ağ erişimi gerekir.</string>
 </dict></plist>
