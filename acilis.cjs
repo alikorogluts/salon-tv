@@ -109,10 +109,16 @@ async function attached(address, reconnect = false) {
     return false;
   }
 }
+function launchConfirmed(result) {
+  const prefix = 'app_id[' + app + '] ';
+  return result.split(/\r?\n/).some(line =>
+    ['launched', 'resumed'].some(status => line.trim() === prefix + status)
+  );
+}
 async function launchDevice(address) {
   if ((await attached(address)) !== true) throw Error('TV modeli doğrulanamadı.');
   const result = await bridge('-s', address, 'shell', '0', 'was_execute', app);
-  if (!result.includes('app_id[' + app + '] launched')) throw Error('TV açılışı doğrulamadı.');
+  if (!launchConfirmed(result)) throw Error('TV açılışı doğrulamadı.');
   console.log('TV Salon uygulamasını başlattı.');
 }
 async function watch(ip) {
@@ -149,5 +155,5 @@ async function watch(ip) {
     await new Promise((done) => setTimeout(done, 5000));
   }
 }
-module.exports = { transition, power, watch, deviceState, attached, launchDevice };
+module.exports = { transition, power, watch, deviceState, attached, launchDevice, launchConfirmed };
 if (require.main === module) watch(process.argv[2] || '192.168.1.12');

@@ -65,7 +65,7 @@ TV komutları aynı ağda doğrudan WebSocket ile gönderilir. Tarayıcı yerel 
 | `./TV-Kur.command` | Samsung TV profiliyle imzalama, kurulum ve çalıştırma |
 | `./TV-Acilis.command` | Mac üzerinden açılış takibi |
 
-**Donanım durumu** · Tarayıcı ve Mac testleri tamamlandı. UE49K6500 üzerinde 1.3.0 için imzalı kurulum ve SDB ile başlatma doğrulandı. Güç döngüsü testi bekliyor. Salon Smart Hub’ı değiştirmez.
+**Donanım durumu** · Tarayıcı ve Mac testleri tamamlandı. UE49K6500 üzerinde 1.4.0 kurulumu SDB ile doğrulandı. Kullanıcı, kumandayla kapatıp açtığında Salon’un Mac takibi olmadan geri geldiğini doğruladı. Salon Smart Hub’ı değiştirmez.
 
 ## Git ile güncelleme
 

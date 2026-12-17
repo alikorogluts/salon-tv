@@ -16,7 +16,11 @@ assert.deepEqual(
 [false, false, false, false, 'other', true, true].forEach((s) => assert.equal(tick(s), false));
 console.log('Launcher assets, syntax and wake detection passed.');
 
-const { deviceState } = require('../acilis.cjs');
+const { deviceState, launchConfirmed } = require('../acilis.cjs');
+assert.equal(launchConfirmed('app_id[SalonTV024.Salon] launched'), true);
+assert.equal(launchConfirmed('app_id[SalonTV024.Salon] launch start\r\napp_id[SalonTV024.Salon] resumed\r\n'), true);
+assert.equal(launchConfirmed('app_id[SalonTV024.Salon] launch start'), false);
+assert.equal(launchConfirmed('app_id[other] resumed'), false);
 const address = '192.168.1.12:26101';
 assert.equal(deviceState(address + '  device  UE49K6500\r\n', address), true);
 assert.equal(deviceState(address + '  device  Other', address), 'other');
