@@ -110,7 +110,26 @@ function emit(event, data) {
 function refresh() {
   emit('ed.installedApp.get', '');
 }
-function connect() {
+let searching = false;
+async function findTV() {
+  if (searching) return null;
+  searching = true;
+  try {
+    const r = await fetch('/discover', { signal: AbortSignal.timeout(7500), cache: 'no-store' });
+    const list = (await r.json()).addresses;
+    if (
+      list.length === 1 &&
+      /^192\.168\.1\.\d{1,3}$/.test(list[0]) &&
+      Number(list[0].split('.')[3]) < 255
+    )
+      return list[0];
+  } catch {
+  } finally {
+    searching = false;
+  }
+  return null;
+}
+function connect(retry = true) {
   if (ws) return stop('Bağlantı kapatıldı');
   const name = matchMedia('(pointer:coarse)').matches ? 'Salon Mobil' : 'Salon Mac';
   try {
@@ -121,12 +140,28 @@ function connect() {
         encodeURIComponent(btoa(name))
     ));
     state('TV’ye bağlanılıyor');
-    timer = setTimeout(() => stop('TV yanıt vermedi. IP adresini kontrol et.'), 45000);
+    timer = setTimeout(() => {
+      if (ws === s) s.close();
+    }, 8500);
     s.onopen = () => {
-      if (ws === s) state('TV’de “' + name + '” isteğine izin ver');
+      if (ws === s) {
+        clearTimeout(timer);
+        timer = setTimeout(() => stop('TV izin süresi doldu'), 45000);
+        state('TV’de “' + name + '” isteğine izin ver');
+      }
     };
-    s.onerror = s.onclose = () => {
-      if (ws === s) stop('TV bağlantısı kesildi. Tekrar bağlan.');
+    s.onerror = s.onclose = async () => {
+      if (ws !== s) return;
+      const oldIP = ip,
+        discover = retry === true && !ready;
+      stop(discover ? 'TV aranıyor…' : 'TV bağlantısı kesildi. Tekrar bağlan.');
+      if (!discover) return;
+      const address = await findTV();
+      if (ws || oldIP !== ip) return;
+      if (address && address !== oldIP) {
+        ip = localStorage.tv = address;
+        connect(false);
+      } else state('TV bulunamadı. Ağ iznini ve TV adresini kontrol et.');
     };
     s.onmessage = (e) => {
       if (ws !== s) return;
@@ -159,7 +194,7 @@ function connect() {
     stop('Tarayıcı bağlantıya izin vermedi');
   }
 }
-$('#link').onclick = connect;
+$('#link').onclick = () => connect();
 $('#refresh').onclick = refresh;
 function launch(a, url = '') {
   if (
@@ -356,9 +391,19 @@ $('form').onsubmit = (e) => {
 $('#settings').onclick = () => {
   popup(
     'TV bağlantısı',
-    '<p>Samsung UE49K6500 · Aynı Wi-Fi ağına bağlan. TV’de cihaz iznini onayla.</p><label>TV IP adresi<input id="ip" inputmode="decimal"></label><button>Kaydet ve bağlan</button>'
+    '<p>Samsung UE49K6500 · Aynı Wi-Fi ağına bağlan. TV’de cihaz iznini onayla.</p><label>TV IP adresi<input id="ip" inputmode="decimal"></label><button>Kaydet ve bağlan</button><button id="findTV">TV’yi otomatik bul</button><output id="found"></output>'
   );
   $('#ip').value = ip;
+  $('#findTV').onclick = async () => {
+    const output = $('#found'),
+      input = $('#ip');
+    output.textContent = 'UE49K6500 aranıyor…';
+    const found = await findTV();
+    if (found) input.value = found;
+    output.textContent = found
+      ? 'TV bulundu. Kaydet ve bağlan.'
+      : 'Tek bir eşleşme bulunamadı. TV adresini elle girebilirsin.';
+  };
   c.querySelector('button').onclick = () => {
     let v = $('#ip').value.trim();
     if (
@@ -466,7 +511,7 @@ $('#phone').onclick = () => {
   c.lastChild.textContent = info.url;
 };
 $('#phone').hidden = $('#share').hidden = true;
-if (location.hostname === '127.0.0.1')
+if (location.hostname === '127.0.0.1' && location.port === '8731')
   fetch('/info')
     .then((r) => r.json())
     .then((i) => {
@@ -761,3 +806,117 @@ $('#library').onclick = () => {
     }
   };
 };
+
+const version = '1.4.0';
+let offline = false,
+  installPrompt,
+  release,
+  firstFrame = 0;
+requestAnimationFrame(() =>
+  requestAnimationFrame(() => {
+    firstFrame = Math.round(performance.now());
+  })
+);
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+});
+if (window.isSecureContext && 'serviceWorker' in navigator) {
+  navigator.serviceWorker
+    .register('./sw.js', { updateViaCache: 'none' })
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => {
+      offline = true;
+      $('#install').lastChild.textContent = 'Çevrimdışı hazır';
+    })
+    .catch(() => {
+      offline = false;
+    });
+}
+$('#install').onclick = () => {
+  const phoneHome = location.hostname === '127.0.0.1' && location.port === '8732';
+  const download = !phoneHome
+    ? '<a class="download" download href="/Salon-Telefon.zip">Telefon paketini indir</a>'
+    : '';
+  const instructions = offline
+    ? 'Bu cihazda arayüz saklandı. iPhone’da Safari → Paylaş → Ana Ekrana Ekle, Android’de Chrome → Ana ekrana ekle. Kurulumdan sonra simgeyi bir kez aç ve “Çevrimdışı hazır” yazısını kontrol et.'
+    : 'Ev ağındaki HTTP sayfası telefonda çevrimdışı kurulum yapamaz. Telefon paketini aç, telefonda Python 3 ile phone.py dosyasını çalıştır ve aynı telefonda http://127.0.0.1:8732/ adresini aç. Alternatif olarak güvenilen yerel HTTPS kullan.';
+  popup(
+    'Çevrimdışı kumanda',
+    '<p>' +
+      instructions +
+      '</p>' +
+      (installPrompt ? '<button id="addHome" class="primary">Ana ekrana ekle</button>' : '') +
+      download +
+      '<p>TV ile aynı Wi-Fi ağında kal. Çevrimdışı açılış için Mac gerekmez. Ağda TV arama için yerel yardımcı çalışmalı. iPhone’da yerel ağ izni veya tarayıcı kısıtları bağlantıyı etkileyebilir.</p>'
+  );
+  if (installPrompt)
+    $('#addHome').onclick = async () => {
+      const prompt = installPrompt;
+      installPrompt = null;
+      dialog.close();
+      await prompt.prompt();
+    };
+};
+async function updateStatus() {
+  if (location.origin !== 'http://127.0.0.1:8731') return;
+  try {
+    const r = await fetch('/updates', { cache: 'no-store' });
+    release = await r.json();
+    if (release.newer) $('#updates').lastChild.textContent = 'Yeni sürüm · ' + release.latest;
+  } catch {
+    release = { unavailable: true };
+  }
+}
+function statusText() {
+  if (location.origin !== 'http://127.0.0.1:8731') return 'Özel GitHub deposunu Mac denetler.';
+  if (!release) return 'GitHub denetleniyor…';
+  if (release.unavailable) return 'GitHub erişilemedi. Mac’te Git oturumunu kontrol et.';
+  return release.newer
+    ? 'Yeni sürüm ' +
+        release.latest +
+        ' · Mac’te git pull --ff-only ile güncelle. TV için TV-Kur.command çalıştır.'
+    : 'GitHub’daki son etiket · ' + release.latest;
+}
+$('#updates').onclick = () => {
+  const heap = performance.memory?.usedJSHeapSize;
+  popup(
+    'Salon · ' + version,
+    '<p id="release"></p><p>İlk çizim tahmini · ' +
+      firstFrame +
+      ' ms<br>JS belleği · ' +
+      (heap ? (heap / 1048576).toFixed(1) + ' MB' : 'Bu tarayıcı bildirmiyor') +
+      '<br>Çevrimdışı önbellek · ' +
+      (offline ? 'Hazır' : 'Hazır değil') +
+      '</p><p>TV’de otomatik açılışı denemek için Sistem → Uzman Ayarları → Son Uygulamayı Otomatik Çalıştır seçeneğini aç. Salon açıkken TV’yi kapat. Destek modele göre değişir.</p>'
+  );
+  if (location.origin === 'http://127.0.0.1:8731') {
+    const block = document.createElement('p');
+    c.append(block);
+    fetch('/performance')
+      .then((r) => r.json())
+      .then((m) => {
+        block.textContent =
+          'Sunucu açılışı ' +
+          m.readyMs +
+          ' ms · Bellek ' +
+          m.rss +
+          ' MB · CPU ' +
+          (m.cpu === null ? '—' : '%' + m.cpu) +
+          ' · Paylaşım ' +
+          (m.sharing ? 'açık' : 'kapalı');
+      })
+      .catch(() => {});
+  }
+  const line = $('#release');
+  line.textContent = statusText();
+  updateStatus().then(() => (line.textContent = statusText()));
+};
+setTimeout(updateStatus, 2000);
+if (location.origin === 'http://127.0.0.1:8731')
+  setInterval(() => {
+    if (!document.hidden) updateStatus();
+  }, 21600000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) updateStatus();
+});

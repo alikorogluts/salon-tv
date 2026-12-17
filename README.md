@@ -4,7 +4,7 @@
 
 Samsung TV için kumandayla gezilebilen bir ana ekran ve aynı ağdaki telefon veya Mac üzerinden çalışan bir web kumandası. İki bileşen birbirinden bağımsız çalışır.
 
-**Sürüm 1.3.0** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
+**Sürüm 1.4.0** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
 
 [Kurulum](docs/kurulum.md) · [Sertifika sorunları](docs/sertifika.md) · [Değişiklikler](CHANGELOG.md)
 
@@ -27,6 +27,25 @@ Mac’te [kumandayı aç](http://127.0.0.1:8731/), ayarlardan TV’nin IP adresi
 | Mac uygulaması | Swift başlatıcı yerel sunucuyu açar. Chrome ile deneysel görüntü aktarımı sessizdir ve yaklaşık 5–7 kare/sn çalışır. |
 | Açılış takibi | Mac açıkken ağdaki güç değişimini izleyip TV’ye bir açma isteği yollar. Ağ kesintisi de açılış gibi algılanabilir. |
 
+## Salon 1.4
+
+### Telefonda yerel kurulum
+
+1. Mac’te `npm run phone` ve ardından `npm start` çalıştır. Aynı Wi-Fi ağındaki telefonda kumandanın **Çevrimdışı kumanda** bölümünden Salon-Telefon.zip paketini indir ve çıkart.
+2. Telefonda yerel sunucu çalıştırabilen bir Python 3 ortamında `phone.py` dosyasını çalıştır. Yanındaki web klasörünü koru. iPhone’da arka plan kısıtlamaları sunucuyu durdurabilir.
+3. Aynı telefonda http://127.0.0.1:8732/ adresini aç. Safari → Paylaş → Ana Ekrana Ekle veya Android Chrome → Ana ekrana ekle yolunu izle. Simgeyi ilk kez yardımcı açıkken başlat. **Çevrimdışı hazır** yazısını kontrol et.
+4. Yardımcıyı kapatıp tekrar açmayı dene. Önbellek silinirse ikinci adımdan tekrarla. Güncelleme için yeni paketi aynı adreste çalıştırıp kumandayı kapat ve yeniden aç.
+
+TV komutları aynı ağda doğrudan WebSocket ile gönderilir. Tarayıcı yerel ağ izni isteyebilir veya şifresiz ws bağlantısını engelleyebilir. Ev ağındaki HTTP sayfası tek başına çevrimdışı kurulum sağlamaz. Alternatif olarak telefonda güvenilen ve Mac adresiyle eşleşen TLS sertifikası varsa `SALON_TLS_DIR` ile cert.pem ve key.pem dizinini tanımlayarak 8733 portunu kullanabilirsin. Özel anahtarı proje dışında tut.
+
+### TV ve performans
+
+- **TV’yi otomatik bul** ile SSDP üzerinden aynı alt ağdaki UE49K6500 aranır. Tek eşleşme olduğunda bağlantı yeniden denenebilir. Mac sunucusu veya telefondaki yardımcı açık olmalı. Multicast engellenirse IP adresini elle gir.
+- **Düzenle → Ekran koruyucu** varsayılan olarak beş dakika sonra hareketli saati gösterir. İlk tuş ekranı uyandırır. TV uygulaması arka planda videoyu ve dönemsel işleri durdurur.
+- **Hava ve sistem** yaklaşık ilk çizim süresini ve destekleniyorsa JS belleğini gösterir. Mac sunucusunun hazır olma süresi, işlem belleği ve ortalama CPU değeri ayrı ölçülür.
+- Mac kumandası özel GitHub deposunun kararlı vX.Y.Z etiketlerini altı saatte bir kontrol eder. Git erişimi gerekir. Yeni sürüm bildirimi kurulum başlatmaz.
+- UE49K6500 üzerinde **Sistem → Uzman Ayarları → Son Uygulamayı Otomatik Çalıştır** seçeneğini açıp Salon açıkken TV’yi kapatarak dene. [Samsung başlangıç ayarı](https://www.samsung.com/ae/support/tv-audio-video/how-to-activate-or-deactivate-the-smart-hub/) uygulamaya ve modele bağlıdır. [Geliştirici paketinin](https://developer.samsung.com/smarttv/develop/faq/application-testing.html) güç döngüsünden sonra kalıcılığını kontrol et. Gerekirse Mac’te TV-Acilis.command çalıştır.
+
 ## Salon 1.3
 
 - **TV → Düzenle** üzerinden gün batımı, otomatik renk tonu veya sessiz şömine döngüsü seç. Sol ve sağ tuşları ayarı değiştirir. Geri ile çık. Saat, tarih ve hava durumunu gizleyebilir, uygulamaları yeniden sıralayabilirsin. Sıralama sabitlemeyi kaldırır.
@@ -46,7 +65,7 @@ Mac’te [kumandayı aç](http://127.0.0.1:8731/), ayarlardan TV’nin IP adresi
 | `./TV-Kur.command` | Samsung TV profiliyle imzalama, kurulum ve çalıştırma |
 | `./TV-Acilis.command` | Mac üzerinden açılış takibi |
 
-**Donanım durumu** · Tarayıcı ve Mac testleri tamamlandı. UE49K6500 üzerinde imzalı kurulum ve SDB ile başlatma doğrulandı. Güç döngüsü testi bekliyor. Salon Smart Hub’ı değiştirmez.
+**Donanım durumu** · Tarayıcı ve Mac testleri tamamlandı. UE49K6500 üzerinde 1.3.0 için imzalı kurulum ve SDB ile başlatma doğrulandı. Güç döngüsü testi bekliyor. Salon Smart Hub’ı değiştirmez.
 
 ## Git ile güncelleme
 

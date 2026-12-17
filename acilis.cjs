@@ -90,8 +90,10 @@ async function bridge(...args) {
   return result.stdout;
 }
 function deviceState(list, address) {
-  const row = list.split(/\r?\n/).map(line => line.trim().split(/\s+/))
-    .find(parts => parts[0] === address);
+  const row = list
+    .split(/\r?\n/)
+    .map((line) => line.trim().split(/\s+/))
+    .find((parts) => parts[0] === address);
   if (!row || row[1] !== 'device') return false;
   return row[2] === 'UE49K6500' ? true : 'other';
 }
@@ -103,10 +105,12 @@ async function attached(address, reconnect = false) {
       state = deviceState(await bridge('devices'), address);
     }
     return state;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 async function launchDevice(address) {
-  if (await attached(address) !== true) throw Error('TV modeli doğrulanamadı.');
+  if ((await attached(address)) !== true) throw Error('TV modeli doğrulanamadı.');
   const result = await bridge('-s', address, 'shell', '0', 'was_execute', app);
   if (!result.includes('app_id[' + app + '] launched')) throw Error('TV açılışı doğrulamadı.');
   console.log('TV Salon uygulamasını başlattı.');
@@ -115,14 +119,31 @@ async function watch(ip) {
   if (!net.isIPv4(ip) || !ip.startsWith('192.168.1.')) throw Error('TV adresi geçersiz');
   if (typeof WebSocket === 'undefined') throw Error('Node.js 22.4+ gerekiyor');
   const changed = transition();
-  const address = ip + ':26101';
+  let address = ip + ':26101';
+  let lastSearch = 0;
   const useBridge = process.argv.includes('--sdb') || (await attached(address)) === true;
   console.log('Açılış takibi', ip, useBridge ? 'SDB' : 'WebSocket');
   while (true) {
-    const state = useBridge ? await attached(address, true) : await power(ip);
+    let state = useBridge ? await attached(address, true) : await power(ip);
+    if (state !== true && Date.now() - lastSearch > 60000) {
+      lastSearch = Date.now();
+      const local = Object.values(require('node:os').networkInterfaces())
+        .flat()
+        .find((x) => x.family === 'IPv4' && x.address.startsWith('192.168.1.'));
+      const found = await require('./services.cjs').discover(local?.address);
+      if (found.length === 1 && found[0] !== ip) {
+        ip = found[0];
+        address = ip + ':26101';
+        state = useBridge ? await attached(address, true) : await power(ip);
+      }
+    }
     if (changed(state)) {
       if (useBridge) {
-        try { await launchDevice(address); } catch (error) { console.error(error.message); }
+        try {
+          await launchDevice(address);
+        } catch (error) {
+          console.error(error.message);
+        }
       } else launch(ip);
     }
     await new Promise((done) => setTimeout(done, 5000));

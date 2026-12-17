@@ -3,6 +3,8 @@ const http = require('node:http'),
   os = require('node:os'),
   crypto = require('node:crypto'),
   QR = require('./QRCode');
+const https = require('node:https');
+const tlsDir = process.env.SALON_TLS_DIR;
 const lan = Object.values(os.networkInterfaces())
   .flat()
   .filter(
@@ -19,7 +21,26 @@ const url = 'http://' + ip + ':' + port,
 const id = () => crypto.randomBytes(16).toString('hex'),
   key = id();
 let session;
+let readyMs = 0;
+let sample = { at: performance.now(), cpu: process.cpuUsage() };
+function stats() {
+  const now = performance.now(),
+    used = process.cpuUsage(sample.cpu);
+  const elapsed = now - sample.at;
+  sample = { at: now, cpu: process.cpuUsage() };
+  return {
+    readyMs,
+    rss: Math.round(process.memoryUsage().rss / 1048576),
+    cpu: elapsed > 200 ? +((used.user + used.system) / (elapsed * 10)).toFixed(2) : null,
+    sharing: Boolean(session)
+  };
+}
+const services = require('./services.cjs');
 const files = {
+  '/sw.js': 'sw.js',
+  '/manifest.webmanifest': 'manifest.webmanifest',
+  '/icon-192.png': 'icon-192.png',
+  '/icon-512.png': 'icon-512.png',
   '/gece.jpg': 'gece.jpg',
   '/': 'index.html',
   '/ui.css': 'ui.css',
@@ -43,7 +64,7 @@ function handle(req, res) {
   const p = req.url,
     host = req.headers.host,
     here = req.socket.localAddress === '127.0.0.1',
-    origin = here ? local : url;
+    origin = req.socket.encrypted ? 'https://' + ip + ':8733' : here ? local : url;
   function send(code, data = '', type = 'text/plain') {
     res.writeHead(code, {
       'Content-Type': type,
@@ -55,22 +76,44 @@ function handle(req, res) {
     });
     res.end(data);
   }
-  if ('http://' + host !== origin || (req.headers.origin && req.headers.origin !== origin))
+  if (
+    (req.socket.encrypted ? 'https://' : 'http://') + host !== origin ||
+    (req.headers.origin && req.headers.origin !== origin)
+  )
     return send(403);
   if (req.method === 'GET') {
+    if (here && p === '/performance') return send(200, JSON.stringify(stats()), 'application/json');
+    if (p === '/discover')
+      return services
+        .discover(ip)
+        .then((addresses) => send(200, JSON.stringify({ addresses }), 'application/json'));
+    if (p === '/updates' && here)
+      return services
+        .checkUpdate()
+        .then((result) => send(200, JSON.stringify(result), 'application/json'));
+    if (p === '/Salon-Telefon.zip') {
+      const file = __dirname + '/build/Salon-Telefon.zip';
+      if (!fs.existsSync(file)) return send(404);
+      res.setHeader('Content-Disposition', 'attachment; filename="Salon-Telefon.zip"');
+      return send(200, fs.readFileSync(file), 'application/zip');
+    }
     if (Object.hasOwn(files, p))
       return send(
         200,
         fs.readFileSync(__dirname + '/' + files[p]),
-        p.endsWith('.jpg')
-          ? 'image/jpeg'
-          : p.endsWith('js')
-            ? 'text/javascript'
-            : p.endsWith('css')
-              ? 'text/css'
-              : p.endsWith('svg')
-                ? 'image/svg+xml'
-                : 'text/html; charset=utf-8'
+        p.endsWith('.png')
+          ? 'image/png'
+          : p.endsWith('.webmanifest')
+            ? 'application/manifest+json'
+            : p.endsWith('.jpg')
+              ? 'image/jpeg'
+              : p.endsWith('js')
+                ? 'text/javascript'
+                : p.endsWith('css')
+                  ? 'text/css'
+                  : p.endsWith('svg')
+                    ? 'image/svg+xml'
+                    : 'text/html; charset=utf-8'
       );
     if (here && p === '/info')
       return send(200, JSON.stringify({ key, url: ip ? url : null }), 'application/json');
@@ -197,4 +240,17 @@ for (const a of ['127.0.0.1', ip].filter(Boolean))
       console.error(e.message);
       process.exit(1);
     })
-    .listen(port, a, () => console.log(a === '127.0.0.1' ? 'Mac  ' + local : 'Telefon  ' + url));
+    .listen(port, a, () => {
+      if (a === '127.0.0.1') readyMs = Math.round(performance.now());
+      console.log(a === '127.0.0.1' ? 'Mac  ' + local : 'Telefon  ' + url);
+    });
+
+if (ip && tlsDir && !process.env.SALON_TEST) {
+  const tls = {
+    cert: fs.readFileSync(tlsDir + '/cert.pem'),
+    key: fs.readFileSync(tlsDir + '/key.pem')
+  };
+  https
+    .createServer(tls, handle)
+    .listen(8733, ip, () => console.log('PWA https://' + ip + ':8733/'));
+}

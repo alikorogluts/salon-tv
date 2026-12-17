@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 1.4.0
+
+- iOS ve Android için yerel PWA paketi, çevrimdışı arayüz ve isteğe bağlı HTTPS.
+- Model doğrulamalı SSDP araması ve GitHub sürüm bildirimleri.
+- Ayarlanabilir ekran koruyucu, arka planda duraklatma ve performans göstergeleri.
+- TV kurulumundan sonra Mac açılış takibi artık isteğe bağlı.
+
 ## 1.3.0
 
 - TV’de uygulama düzenleme, tarih ve hava durumu görünürlüğü, otomatik ton ve yerel şömine videosu.

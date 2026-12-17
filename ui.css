@@ -947,3 +947,4 @@ form button {
        (min-width: 720px) and (max-width: 850px) and (pointer: fine) {
   #mouse {display: flex; padding: 0 12px}
 }
+.download{display:block;text-align:center;background:#cc1026;color:white;padding:14px;border-radius:12px;text-decoration:none;font-weight:600}

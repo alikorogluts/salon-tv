@@ -56,7 +56,14 @@ require('node:vm').runInNewContext(code, {
   innerWidth: 1920,
   innerHeight: 1080,
   setTimeout() {},
-  setInterval() {}
+  setInterval(fn, ms) {
+    if (ms === 15000) document.tick = fn;
+  },
+  Date: class extends Date {
+    static now() {
+      return document.now || 1;
+    }
+  }
 });
 const key = (keyCode) => document.onkeydown({ keyCode, preventDefault() {} });
 [38, 39, 39, 39, 13].forEach(key);
@@ -80,3 +87,15 @@ key(13);
 key(10009);
 assert.notEqual(elements.name.textContent, 'Netflix');
 console.log('Personalization and hiding passed.');
+document.now = 301000;
+document.tick();
+assert.equal(elements.idle.style.display, 'block');
+const previous = elements.name.textContent;
+key(39);
+assert.equal(elements.idle.style.display, 'none');
+assert.equal(elements.name.textContent, previous);
+document.hidden = true;
+document.now += 400000;
+document.tick();
+assert.equal(elements.idle.style.display, 'none');
+console.log('Idle timer, wake consumption and hidden document passed.');

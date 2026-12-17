@@ -37,3 +37,14 @@ const assert = require('node:assert/strict'),
   console.log('MP4, range and revocation passed.');
   console.log('QR, ağ erişimi, oturum, kare aktarımı ve durdurma başarılı');
 })();
+const services = require('./services.cjs');
+assert.equal(
+  services.latest('x refs/tags/v1.9.9\ny refs/tags/v1.10.0\nz refs/tags/v3.0.0-beta'),
+  '1.10.0'
+);
+assert.ok(services.compare('1.10.0', '1.9.9') > 0);
+const reply = 'HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n';
+assert.equal(services.validReply(reply, '192.168.1.12', '192.168.1.13'), true);
+assert.equal(services.validReply(reply, '10.0.0.12', '192.168.1.13'), false);
+assert.equal(services.validReply('invalid', '192.168.1.12', '192.168.1.13'), false);
+console.log('SSDP response filtering and version comparisons passed.');

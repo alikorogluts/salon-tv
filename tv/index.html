@@ -530,6 +530,49 @@
       #speed {
         font-size: 24px;
       }
+      #idle {
+        display: none;
+        position: absolute;
+        inset: 0;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        background: #050506 url(gece.jpg) center no-repeat;
+      }
+      #idle:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.68);
+      }
+      #idleText {
+        position: absolute;
+        font-size: 115px;
+        letter-spacing: -5px;
+      }
+      #idleDate {
+        display: block;
+        font-size: 30px;
+        letter-spacing: 3px;
+        color: #efe0de;
+      }
+      #metrics {
+        font-size: 22px;
+        color: #ebd9d9;
+        margin: 12px 0;
+      }
+      #prefsBox button {
+        line-height: 60px;
+      }
+      #sheet .line {
+        height: 46px;
+        line-height: 46px;
+      }
     </style>
   </head>
   <body>
@@ -585,6 +628,9 @@
         ><span><b>↑ ↓</b> Satır değiştir</span><span><b>OK</b> Seç</span
         ><span><b>Geri</b> <span id="exitText">Çık</span></span>
       </footer>
+      <div id="idle">
+        <div id="idleText"><span id="idleClock"></span><span id="idleDate"></span></div>
+      </div>
       <div id="prefs">
         <div id="prefsBox">
           <h2>Salon’u düzenle</h2>
@@ -619,6 +665,7 @@
           <div class="line"><b id="disk">—</b>Boş depolama</div>
           <div class="line"><b id="network">—</b>Ağ</div>
           <div class="line"><b id="speed">Sağ tuşla başlat</b>İnternet testi</div>
+          <div id="metrics"></div>
           <div id="tip">OK ile yenile &nbsp; · &nbsp; Geri ile kapat</div>
         </div>
       </div>
@@ -710,6 +757,50 @@
           }
           if (indexOf(favorite) >= 0) entries.unshift(entries.splice(indexOf(favorite), 1)[0]);
         }
+        var resting = false,
+          activity = Date.now(),
+          idleChoices = [0, 1, 3, 5, 10, 15],
+          firstPaint = 0,
+          sceneTicks = 0;
+        if (idleChoices.indexOf(prefs.idle) < 0) prefs.idle = 5;
+        function idleClock() {
+          var m = Math.floor(Date.now() / 60000),
+            text = get('idleText');
+          text.style.left = 140 + ((m * 179) % 1100) + 'px';
+          text.style.top = 95 + ((m * 71) % 660) + 'px';
+          get('idleClock').textContent = get('time').textContent;
+          get('idleDate').textContent = get('date').textContent;
+        }
+        function wake() {
+          activity = Date.now();
+          if (!resting) return false;
+          resting = false;
+          get('idle').style.display = 'none';
+          scene();
+          return true;
+        }
+        function tick() {
+          if (document.hidden) return;
+          clock();
+          if (!resting && prefs.idle && Date.now() - activity >= prefs.idle * 60000) {
+            resting = true;
+            get('idle').style.display = 'block';
+            scene();
+          }
+          if (resting) idleClock();
+          else if (++sceneTicks % 40 === 0 && !prefs.bg) scene();
+        }
+        document.addEventListener(
+          'click',
+          function (e) {
+            if (wake()) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          },
+          true
+        );
+        document.addEventListener('mousemove', wake);
         function scene() {
           var video = get('fire'),
             flame = prefs.bg === 2,
@@ -726,7 +817,7 @@
           if (auto)
             get('shade').style.opacity = rainy ? '.41' : hour >= 20 || hour < 6 ? '.31' : '0';
           video.style.display = flame ? 'block' : 'none';
-          if (flame && !document.hidden) {
+          if (flame && !resting && !document.hidden) {
             try {
               video.muted = true;
               var pending = video.play();
@@ -754,6 +845,7 @@
             ['Sıra değiştir', '‹  ' + (selected + 1) + ' / ' + ids.length + '  ›'],
             ['Ana ekranda göster', prefs.hidden.indexOf(id) < 0 ? 'Evet' : 'Hayır'],
             ['Tümünü göster', ''],
+            ['Ekran koruyucu', prefs.idle ? prefs.idle + ' dakika' : 'Kapalı'],
             ['Bitti', '']
           ];
           var box = get('options');
@@ -821,7 +913,12 @@
             }
           }
           if (option === 7) prefs.hidden = [];
-          if (option === 8) return finish();
+          if (option === 8)
+            prefs.idle =
+              idleChoices[
+                (idleChoices.indexOf(prefs.idle) + delta + idleChoices.length) % idleChoices.length
+              ];
+          if (option === 9) return finish();
           save('layout3', JSON.stringify(prefs));
           order();
           page = -1;
@@ -969,12 +1066,16 @@
         get('pairOpen').onclick = showPair;
         get('pairBack').onclick = closePair;
         document.onkeydown = function (e) {
+          if (wake()) {
+            e.preventDefault();
+            return;
+          }
           var k = e.keyCode;
           if (editing) {
             e.preventDefault();
             if (k === 27 || k === 10009) finish();
             else if (k === 38 || k === 40) {
-              option = (option + (k === 38 ? 8 : 1)) % 9;
+              option = (option + (k === 38 ? 9 : 1)) % 10;
               menu();
             } else if (k === 37 || k === 39 || (k === 13 && !e.repeat)) adjust(k === 37 ? -1 : 1);
             return;
@@ -1092,6 +1193,15 @@
         }
         get('speed').onclick = runSpeed;
         function showInfo() {
+          var perf = window.performance,
+            mem = perf && perf.memory;
+          get('metrics').textContent =
+            'İlk çizim ' +
+            (firstPaint ? firstPaint + ' ms' : '—') +
+            '  ·  JS belleği ' +
+            (mem && mem.usedJSHeapSize
+              ? (mem.usedJSHeapSize / 1048576).toFixed(1) + ' MB'
+              : 'ölçülemiyor');
           get('network').textContent = navigator.onLine ? 'Çevrimiçi' : 'Çevrimdışı';
           get('disk').textContent = 'Bilgi yok';
           try {
@@ -1257,6 +1367,7 @@
           }
         }
         function checkWeather() {
+          if (document.hidden || resting || (prefs.weatherOff && !visible)) return;
           if (!cache || Date.now() - cache.at >= 1800000) refresh();
         }
         try {
@@ -1267,20 +1378,38 @@
           }
         } catch (e) {}
         setTimeout(checkWeather, 500);
-        setInterval(checkWeather, 1800000);
+        var clockTask, weatherTask;
+        function schedule() {
+          if (clockTask) clearInterval(clockTask);
+          if (weatherTask) clearInterval(weatherTask);
+          if (!document.hidden) {
+            clockTask = setInterval(tick, 15000);
+            weatherTask = setInterval(checkWeather, 1800000);
+          }
+        }
+        schedule();
         document.addEventListener('visibilitychange', function () {
+          schedule();
+          if (!document.hidden) {
+            wake();
+            clock();
+            checkWeather();
+          }
           scene();
-          if (!document.hidden) checkWeather();
         });
         window.onresize = resize;
         resize();
         clock();
-        setInterval(clock, 15000);
+
         scene();
-        setInterval(function () {
-          if (!prefs.bg) scene();
-        }, 600000);
         paint();
+        if (window.requestAnimationFrame && window.performance && window.performance.now) {
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              firstPaint = Math.round(window.performance.now());
+            });
+          });
+        }
       })();
     </script>
   </body>

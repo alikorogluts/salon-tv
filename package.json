@@ -1,10 +1,11 @@
 {
   "name": "salon-tv",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Local remote and TV launcher for Samsung Tizen",
   "engines": { "node": ">=22.4" },
   "scripts": {
+    "phone": "bash scripts/phone.sh",
     "start": "node server.cjs",
     "test": "bash scripts/check.sh",
     "preview": "node scripts/preview.cjs",

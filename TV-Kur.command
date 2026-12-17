@@ -10,7 +10,11 @@ read "tvIP?TV IP adresi [${defaultIP}]: "
 tvIP=${tvIP:-$defaultIP}
 node -e "if(!require('node:net').isIPv4(process.argv[1])||!process.argv[1].startsWith('192.168.1.'))process.exit(1)" "$tvIP"
 addr="$tvIP:26101"
-"$sdb" connect "$addr"
+if ! "$sdb" connect "$addr" || ! "$sdb" devices | awk -v ip="$addr" '$1==ip && $2=="device"{ok=1}END{exit !ok}'; then
+  echo 'SDB bağlantısı yeniden deneniyor.'
+  "$sdb" start-server
+  "$sdb" connect "$addr" || true
+fi
 "$sdb" devices | awk -v ip="$addr" '$1==ip && $2=="device" && $3=="UE49K6500"{found=1}END{exit !found}' || { echo 'TV bulunamadı. IP adresini ve geliştirici modunu kontrol et.';exit 1; }
 if ! grep -Eq '<profile[[:space:]]' "$profile"; then
  echo 'Samsung TV profili bulunamadı. Tizen Studio içinden Tools → Certificate Manager → + → Samsung → TV yolunu izle.'
@@ -19,7 +23,8 @@ if ! grep -Eq '<profile[[:space:]]' "$profile"; then
  exit 1
 fi
 "$cli" security-profiles list
-read "name?Samsung TV imza profilinin adını gir: "
+read "name?Samsung TV imza profili [SalonTVDevice]: "
+name=${name:-SalonTVDevice}
 [[ "$name" =~ ^[a-zA-Z0-9_-]+$ ]] && grep -Fq "name=\"$name\"" "$profile" || exit 1
 out=$(mktemp -d)
 mkdir "$out/src"
@@ -28,7 +33,6 @@ node scripts/remote-qr.cjs "$out/src/remote.js"
 "$cli" package -t wgt -s "$name" -o "$out" -- "$out/src"
 test -s "$out/Salon.wgt"
 "$cli" install -s "$addr" -n Salon.wgt -- "$out"
-"$sdb" -s "$addr" shell 0 applist | grep -F SalonTV024.Salon || { echo 'Kurulum doğrulanamadı. Tizen Device Manager içinden Permit to install applications ayarını kontrol et.';exit 1; }
+"$sdb" -s "$addr" shell 0 applist | grep -F SalonTV024.Salon | grep -F "$(node -p 'require("./package.json").version')" || { echo 'Kurulum doğrulanamadı. Tizen Device Manager içinden Permit to install applications ayarını kontrol et.';exit 1; }
 node -e 'require("./acilis.cjs").launchDevice(process.argv[1])' "$addr"
-echo "Açılış takibi başladı. Durdurmak için Control+C."
-exec node acilis.cjs "$tvIP"
+echo 'Salon kuruldu. Mac üzerinden açılış takibi istersen TV-Acilis.command dosyasını çalıştır.'
