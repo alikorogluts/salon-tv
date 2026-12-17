@@ -4,7 +4,7 @@
 
 Samsung TV için kumandayla gezilebilen bir ana ekran ve aynı ağdaki telefon veya Mac üzerinden çalışan bir web kumandası. İki bileşen birbirinden bağımsız çalışır.
 
-**Sürüm 1.2.0** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
+**Sürüm 1.3.0** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
 
 [Kurulum](docs/kurulum.md) · [Sertifika sorunları](docs/sertifika.md) · [Değişiklikler](CHANGELOG.md)
 
@@ -26,6 +26,15 @@ Mac’te [kumandayı aç](http://127.0.0.1:8731/), ayarlardan TV’nin IP adresi
 | Hava ve sistem | İlk sıradan ↑ → → OK ile Akçaabat tahmini ve cihaz özelliklerini aç. Geri ile kapat. |
 | Mac uygulaması | Swift başlatıcı yerel sunucuyu açar. Chrome ile deneysel görüntü aktarımı sessizdir ve yaklaşık 5–7 kare/sn çalışır. |
 | Açılış takibi | Mac açıkken ağdaki güç değişimini izleyip TV’ye bir açma isteği yollar. Ağ kesintisi de açılış gibi algılanabilir. |
+
+## Salon 1.3
+
+- **TV → Düzenle** üzerinden gün batımı, otomatik renk tonu veya sessiz şömine döngüsü seç. Sol ve sağ tuşları ayarı değiştirir. Geri ile çık. Saat, tarih ve hava durumunu gizleyebilir, uygulamaları yeniden sıralayabilirsin. Sıralama sabitlemeyi kaldırır.
+- **Hava ve sistem → Sağ** ile Cloudflare üzerinden yaklaşık 2 MB indirerek hız ve ilk HTTP isteğinin süresini ölç. Sonuç yaklaşık bir değerdir. Depolama ve ağ bilgileri Tizen desteğine bağlıdır.
+- **Kumanda → Fare** alanında sol tık seçim, sağ tık geri, tekerlek dikey gezinme sağlar. İmleç desteklenmiyorsa yön moduna geç.
+- **TV → Modlar** ile sesi beş kademe azalt veya seçili uygulamayı ses tercihiyle aç. Uyku sayacı 15, 30 veya 60 dakika sonunda kapatma komutu gönderir. Sekme açık, cihaz uyanık ve TV bağlı kalmalıdır. Bağlantı kesilirse sayaç iptal edilir.
+- **Konuş** bölümünde Türkçe ses tanıma, yazma veya klavye diktesi kullan. Tarayıcı ses tanıma sağlayıcısına ses iletebilir. Yerel HTTP üzerinden telefonda doğrudan mikrofon kullanılamayabilir.
+- **Mac’ten medya** ile bir JPEG, PNG veya MP4 paylaş. Dosya en fazla 128 MB olabilir. Rastgele oturum adresine yalnızca seçili TV IP’si ve yerel bilgisayar erişebilir. Bellekte tutulan paylaşım 30 dakikada sona erer. TV tarayıcısının dosya biçimini desteklemesi gerekir.
 
 ## Geliştirme
 

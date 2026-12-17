@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 1.3.0
+
+- TV’de uygulama düzenleme, tarih ve hava durumu görünürlüğü, otomatik ton ve yerel şömine videosu.
+- Sistem panelinde bağlantı, depolama ve isteğe bağlı hız testi.
+- Web kumandasında fare, Türkçe komutlar, uyku sayacı, gece ve sinema modları.
+- Mac’ten süreli fotoğraf ve MP4 paylaşımı, kısmi içerik ve erişim testleri.
+
 ## 1.2.0
 
 - TV’ye mobil kumanda için yerel QR kod ve bağlantı adresi eklendi.

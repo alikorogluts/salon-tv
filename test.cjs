@@ -22,5 +22,18 @@ const assert = require('node:assert/strict'),
   assert.equal((await r.arrayBuffer()).byteLength, img.length);
   assert.equal((await post('/stop')).status, 200);
   assert.equal((await fetch(route)).status, 404);
+  const film = fs.readFileSync('tv/hearth.mp4');
+  const upload = await post('/media', new Blob([film], { type: 'video/mp4' }));
+  assert.equal(upload.status, 200);
+  const player = await upload.text();
+  assert.match(await (await fetch(player)).text(), /<video/);
+  const chunk = await fetch(player + 'file', { headers: { range: 'bytes=4-7' } });
+  assert.equal(chunk.status, 206);
+  assert.equal(await chunk.text(), 'ftyp');
+  assert.equal((await fetch(player + 'file', { headers: { range: 'bytes=22-8' } })).status, 416);
+  headers['x-id'] = player.split('/')[3];
+  assert.equal((await post('/stop')).status, 200);
+  assert.equal((await fetch(player)).status, 404);
+  console.log('MP4, range and revocation passed.');
   console.log('QR, ağ erişimi, oturum, kare aktarımı ve durdurma başarılı');
 })();

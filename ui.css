@@ -853,3 +853,97 @@ form button {
     margin: 0;
   }
 }
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.tools button {
+  flex-direction: column;
+  gap: 6px;
+  min-height: 70px;
+  font-size: 13px;
+  padding: 4px;
+  background: linear-gradient(150deg, #392229, #231d24);
+}
+.tools svg {
+  color: #ff8b99;
+  width: 21px;
+}
+#extras button[hidden] {
+  display: none;
+}
+#mouse {
+  font-size: 13px;
+  min-height: 44px;
+  background: #28272f;
+}
+#sleep.armed {
+  background: #75172a;
+}
+#content select,
+#content input {
+  width: 100%;
+  min-height: 46px;
+  background: #19191f;
+  border: 1px solid #51434a;
+  color: white;
+  padding: 10px;
+  border-radius: 12px;
+  font: inherit;
+}
+#content label {
+  font-size: 14px;
+  color: #ddd;
+  display: block;
+  margin: 10px 0;
+}
+#content .primary {
+  background: #ce1028;
+}
+#content .row button {
+  min-width: 0;
+  padding: 6px;
+}
+#cursor {
+  height: 255px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  background:
+    radial-gradient(#544550 1.2px, transparent 1.4px) 0 0/14px 14px,
+    #19181c;
+  border: 1px solid #42353c;
+  border-radius: 20px;
+  cursor: crosshair;
+  color: #ffc8cc;
+}
+#cursor span {
+  background: #19181c;
+  padding: 9px 14px;
+  border-radius: 10px;
+}
+#content output {
+  display: block;
+  color: #ffafba;
+  font-size: 14px;
+  min-height: 18px;
+  margin: 9px 0;
+}
+@media (max-width: 850px) {
+  #mouse {
+    display: none;
+  }
+  #pad .heading .row {
+    margin: 0;
+    width: auto;
+    flex: none;
+  }
+}
+@media (min-width: 390px) and (max-width: 850px) and (pointer: fine) and (orientation: portrait),
+       (min-width: 720px) and (max-width: 850px) and (pointer: fine) {
+  #mouse {display: flex; padding: 0 12px}
+}

@@ -8,9 +8,12 @@ for (const name of ['config.xml', 'gece.jpg', 'icon.png']) {
   assert.ok(fs.statSync('tv/' + name).size > 0);
 }
 const tick = transition();
-const events = [true,true,false,false,true,true,false,false,false,false,true,true,true];
-assert.deepEqual(events.map(tick).reduce((ids,x,i) => x ? ids.concat(i) : ids, []), [11]);
-[false,false,false,false,'other',true,true].forEach(s => assert.equal(tick(s), false));
+const events = [true, true, false, false, true, true, false, false, false, false, true, true, true];
+assert.deepEqual(
+  events.map(tick).reduce((ids, x, i) => (x ? ids.concat(i) : ids), []),
+  [11]
+);
+[false, false, false, false, 'other', true, true].forEach((s) => assert.equal(tick(s), false));
 console.log('Launcher assets, syntax and wake detection passed.');
 
 const { deviceState } = require('../acilis.cjs');
@@ -24,25 +27,56 @@ assert.equal(deviceState('', address), false);
 const elements = {};
 const pixels = [];
 const makeElement = () => ({
-  style: {}, children: [], setAttribute() {},
-  appendChild(child) { this.children.push(child); },
-  getContext() { return { fillRect(...args) { pixels.push(args); } }; }
+  style: {},
+  children: [],
+  setAttribute() {},
+  appendChild(child) {
+    this.children.push(child);
+  },
+  getContext() {
+    return {
+      fillRect(...args) {
+        pixels.push(args);
+      }
+    };
+  }
 });
 const document = {
-  getElementById(id) { return elements[id] ||= makeElement(); },
-  createElement: makeElement, addEventListener() {}
+  getElementById(id) {
+    return (elements[id] ||= makeElement());
+  },
+  createElement: makeElement,
+  addEventListener() {}
 };
 const remote = require('./remote-qr.cjs')();
 assert.equal(remote.rows.length, 33);
 require('node:vm').runInNewContext(code, {
-  window: { salonRemote: remote }, document, innerWidth: 1920, innerHeight: 1080,
-  setTimeout() {}, setInterval() {}
+  window: { salonRemote: remote },
+  document,
+  innerWidth: 1920,
+  innerHeight: 1080,
+  setTimeout() {},
+  setInterval() {}
 });
-const key = keyCode => document.onkeydown({keyCode, preventDefault() {}});
-[38,39,39,39,13].forEach(key);
+const key = (keyCode) => document.onkeydown({ keyCode, preventDefault() {} });
+[38, 39, 39, 39, 13].forEach(key);
 assert.equal(elements.pair.style.display, 'block');
 assert.equal(elements.pairUrl.textContent, remote.url);
 assert.equal(pixels.length, 1 + remote.rows.join('').split('1').length - 1);
 key(10009);
 assert.equal(elements.pair.style.display, 'none');
 console.log('QR navigation, drawing and Back passed.');
+key(39);
+key(13);
+assert.equal(elements.prefs.style.display, 'block');
+key(37);
+assert.equal(elements.fire.style.display, 'none'); // simulated document lacks video playback
+key(39);
+key(40);
+key(13);
+assert.equal(elements.weather.style.display, 'none');
+for (let i = 0; i < 5; i++) key(40);
+key(13);
+key(10009);
+assert.notEqual(elements.name.textContent, 'Netflix');
+console.log('Personalization and hiding passed.');

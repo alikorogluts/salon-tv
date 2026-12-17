@@ -13,7 +13,7 @@ const lan = Object.values(os.networkInterfaces())
   )
   .map((a) => a.address);
 const ip = lan.find((x) => x.startsWith('192.168.1.')) || lan[0],
-  port = process.env.SALON_TEST === "1" ? 18731 : 8731;
+  port = process.env.SALON_TEST === '1' ? 18731 : 8731;
 const url = 'http://' + ip + ':' + port,
   local = 'http://127.0.0.1:' + port;
 const id = () => crypto.randomBytes(16).toString('hex'),
@@ -78,6 +78,36 @@ function handle(req, res) {
     const s = session;
     if (s && (here || req.socket.remoteAddress === s.tv) && p.startsWith('/' + s.id + '/')) {
       const leaf = p.split('?')[0].slice(34);
+      if (s.media) {
+        if (!leaf) {
+          const element =
+            s.type === 'video/mp4'
+              ? '<video controls autoplay playsinline src="file"></video>'
+              : '<img src="file" alt="Salon">';
+          return send(
+            200,
+            '<!doctype html><meta charset="utf-8"><title>Salon</title><style>body{margin:0;background:black}img,video{height:100vh;width:100%;object-fit:contain}</style>' +
+              element,
+            'text/html'
+          );
+        }
+        if (leaf !== 'file') return send(404);
+        const length = s.media.length,
+          range = req.headers.range;
+        let start = 0,
+          end = length - 1;
+        if (range) {
+          const match = /^bytes=(\d+)-(\d*)$/.exec(range);
+          if (!match) return send(416);
+          start = Number(match[1]);
+          if (match[2]) end = Math.min(end, Number(match[2]));
+          if (start > end) return send(416);
+          res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + length);
+        }
+        res.setHeader('Accept-Ranges', 'bytes');
+        res.setHeader('Content-Length', end - start + 1);
+        return send(range ? 206 : 200, s.media.subarray(start, end + 1), s.type);
+      }
       if (!leaf)
         return send(200, fs.readFileSync(__dirname + '/receiver.html'), 'text/html; charset=utf-8');
       if (leaf === 'frame' && s.frame && Date.now() - s.last < 4000)
@@ -92,13 +122,46 @@ function handle(req, res) {
     req.headers.origin !== local
   )
     return send(403);
-  if (p === '/start' && ip) {
+  if ((p === '/start' || p === '/media') && ip) {
     const tv = req.headers['x-tv'];
     if (
       !require('node:net').isIPv4(tv || '') ||
       !lan.some((a) => a.split('.').slice(0, 3).join('.') === tv.split('.').slice(0, 3).join('.'))
     )
       return send(400);
+    if (p === '/media') {
+      const type = req.headers['content-type'],
+        size = Number(req.headers['content-length']);
+      if (
+        !['image/jpeg', 'image/png', 'video/mp4'].includes(type) ||
+        !Number.isInteger(size) ||
+        size <= 0 ||
+        size > 134217728
+      )
+        return send(400);
+      if (session) return send(409);
+      const media = Buffer.alloc(size);
+      let offset = 0;
+      req.on('data', (chunk) => {
+        chunk.copy(media, offset);
+        offset += chunk.length;
+      });
+      req.on('end', () => {
+        if (session) return send(409);
+        if (
+          offset !== size ||
+          !(type === 'video/mp4'
+            ? media.toString('ascii', 4, 8) === 'ftyp'
+            : type === 'image/png'
+              ? media.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
+              : media[0] === 255 && media[1] === 216)
+        )
+          return send(400);
+        session = { tv, id: id(), media, type, last: Date.now() };
+        send(200, url + '/' + session.id + '/');
+      });
+      return;
+    }
     session = { tv, id: id(), last: Date.now() };
     return send(200, url + '/' + session.id + '/');
   }
@@ -125,7 +188,7 @@ function handle(req, res) {
   });
 }
 setInterval(() => {
-  if (session && Date.now() - session.last > 15000) session = null;
+  if (session && Date.now() - session.last > (session.media ? 1800000 : 15000)) session = null;
 }, 3000).unref();
 for (const a of ['127.0.0.1', ip].filter(Boolean))
   http

@@ -3,6 +3,9 @@ const $ = (s) => document.querySelector(s),
   dialog = $('dialog'),
   c = $('#content');
 const icons = {
+  moon: 'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+  mic: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4',
+  timer: 'M12 4a9 9 0 1 0 .1 0M12 8v5l4 2M10 1h4',
   arrow: 'M5 15l7-7 7 7',
   settings: 'M3 7h5m4 0h9M3 17h11m4 0h3M8 4h4v6H8zM14 14h4v6h-4z',
   screen: 'M2 18V4h20v14H2m6 3h8',
@@ -77,6 +80,8 @@ function state(txt, on = false) {
 }
 function stop(t) {
   cancelHold();
+  cancelSleep();
+  if (mediaId) stopMedia();
   if (share) end();
   const old = ws;
   ws = null;
@@ -387,6 +392,7 @@ function end() {
   toast('Paylaşım durdu');
 }
 async function start() {
+  if (mediaId) return toast('Önce medya paylaşımını durdur');
   if (share || !ready) return toast('Önce TV’ye bağlan');
   dialog.close();
   let stream;
@@ -466,6 +472,7 @@ if (location.hostname === '127.0.0.1')
     .then((i) => {
       if (i.url) {
         info = i;
+        $('#library').hidden = false;
         $('#phone').hidden = false;
         $('#share').hidden = !navigator.mediaDevices?.getDisplayMedia;
       }
@@ -482,4 +489,275 @@ $('#salontv').onclick = () => {
   if (ready && !salon && apps.length)
     return toast('Salon TV listesinde görünmüyor. Kurulumdan sonra listeyi yenile.');
   launch(salon || { appId: 'SalonTV024.Salon', name: 'Salon' });
+};
+
+// Remote actions require a connected socket. Never carry timers across TV sessions.
+let sleepUntil = 0,
+  sleepTick,
+  mediaId = '',
+  recognition,
+  sceneBusy = false;
+function cancelSleep() {
+  clearInterval(sleepTick);
+  sleepUntil = 0;
+  $('#sleep').classList.remove('armed');
+  $('#sleep').lastChild.textContent = 'Uyku';
+}
+function connected() {
+  if (ready) return true;
+  toast('Önce TV’ye bağlan');
+  return false;
+}
+$('#sleep').onclick = () => {
+  popup(
+    'Uyku zamanlayıcısı',
+    '<p>Bu sekme açık, cihaz uyanık ve TV bağlı kalmalı. Bağlantı koparsa sayaç iptal edilir.</p><div class="row"><button>15 dk</button><button>30 dk</button><button>60 dk</button></div><button id="cancelTimer">Sayacı iptal et</button>'
+  );
+  $('#cancelTimer').disabled = !sleepUntil;
+  $('#cancelTimer').onclick = () => {
+    cancelSleep();
+    dialog.close();
+    toast('Sayaç iptal edildi');
+  };
+  all('#content .row button').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const min = parseInt(b.textContent);
+        dialog.close();
+        if (!connected() || !confirm(min + ' dakika sonra TV kapatılsın mı?')) return;
+        cancelSleep();
+        sleepUntil = Date.now() + min * 60000;
+        $('#sleep').classList.add('armed');
+        function update() {
+          const left = sleepUntil - Date.now();
+          if (left <= 0) {
+            cancelSleep();
+            if (left >= -30000 && ready)
+              send({
+                Cmd: 'Click',
+                DataOfCmd: 'KEY_POWEROFF',
+                Option: 'false',
+                TypeOfRemote: 'SendRemoteKey'
+              });
+            else toast('Geciken kapatma iptal edildi');
+          } else $('#sleep').lastChild.textContent = Math.ceil(left / 60000) + ' dk';
+        }
+        update();
+        sleepTick = setInterval(update, 1000);
+      })
+  );
+};
+async function sceneRun(movie) {
+  if (sceneBusy || !connected()) return;
+  sceneBusy = true;
+  const socket = ws;
+  try {
+    const count = movie ? Math.min(5, Number(localStorage.movieDown || '0')) : 5;
+    for (let i = 0; i < count && ready && ws === socket; i++) {
+      key('VOLDOWN');
+      await new Promise((r) => setTimeout(r, 210));
+    }
+    if (!ready || ws !== socket) return;
+    if (movie) launch(defaults.find((a) => a.appId === localStorage.movieApp) || defaults[1]);
+    else toast('Gece modu · Ses azaltma komutları gönderildi');
+  } finally {
+    sceneBusy = false;
+  }
+}
+$('#scenes').onclick = () => {
+  popup(
+    'İzleme modları',
+    '<button id="night">Gece · Sesi 5 kademe azalt</button><label for="film">Sinema uygulaması</label><select id="film"></select><label for="steps">Açılışta sesi azalt</label><select id="steps"><option value="0">Değiştirme</option><option value="3">3 kademe</option><option value="5">5 kademe</option></select><button class="primary" id="movie">Sinema modunu başlat</button>'
+  );
+  defaults.forEach((a) => $('#film').add(new Option(a.name, a.appId)));
+  $('#film').value = localStorage.movieApp || defaults[1].appId;
+  $('#steps').value = localStorage.movieDown || '0';
+  $('#night').onclick = () => {
+    dialog.close();
+    sceneRun(false);
+  };
+  $('#movie').onclick = () => {
+    localStorage.movieApp = $('#film').value;
+    localStorage.movieDown = $('#steps').value;
+    dialog.close();
+    sceneRun(true);
+  };
+};
+function spoken(text) {
+  const phrase = text.toLocaleLowerCase('tr-TR').replace(/[.!?]/g, '').trim();
+  const keys = {
+    'sesi aç': 'VOLUP',
+    'ses aç': 'VOLUP',
+    'sesi kıs': 'VOLDOWN',
+    'ses kıs': 'VOLDOWN',
+    sessiz: 'MUTE',
+    duraklat: 'PAUSE',
+    oynat: 'PLAY',
+    'sonraki kanal': 'CHUP',
+    'önceki kanal': 'CHDOWN',
+    geri: 'RETURN',
+    'ana ekran': 'HOME',
+    yukarı: 'UP',
+    aşağı: 'DOWN',
+    sağ: 'RIGHT',
+    sol: 'LEFT',
+    tamam: 'ENTER'
+  };
+  const app = defaults.find(
+    (a) => a.name.toLowerCase() === phrase.replace(/ aç$/, '').replace('disney plus', 'disney+')
+  );
+  if (!(Object.hasOwn(keys, phrase) || app || ['gece modu', 'sinema modu'].includes(phrase)))
+    return ($('#feedback').textContent = 'Komut tanınmadı. Yeniden dene.');
+  dialog.close();
+  if (!connected()) return;
+  if (app) launch(app);
+  else if (keys[phrase]) key(keys[phrase]);
+  else sceneRun(phrase === 'sinema modu');
+}
+dialog.addEventListener('close', () => {
+  recognition?.abort();
+  recognition = null;
+});
+$('#voice').onclick = () => {
+  popup(
+    'Türkçe komut',
+    '<p>“Netflix aç”, “sesi kıs”, “sonraki kanal”, “duraklat”, “geri” veya “gece modu” diyebilirsin.</p><input id="phrase" aria-label="Komut" placeholder="Komut yaz veya dikte et"><output id="feedback"></output><button id="listen" class="primary">Dinle</button><button id="apply">Komutu uygula</button><p>Tarayıcı sesi tanıma hizmetine iletebilir. Mikrofon kullanılamıyorsa telefon klavyesindeki dikte tuşunu kullan.</p>'
+  );
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  $('#listen').hidden = !SR || !window.isSecureContext;
+  $('#apply').onclick = () => spoken($('#phrase').value);
+  $('#phrase').onkeydown = (e) => {
+    if (e.key === 'Enter') spoken(e.target.value);
+  };
+  $('#listen').onclick = () => {
+    if (recognition) return;
+    const r = (recognition = new SR());
+    r.lang = 'tr-TR';
+    r.continuous = false;
+    const out = $('#feedback');
+    out.textContent = 'Dinleniyor…';
+    r.onerror = () => {
+      out.textContent = 'Ses alınamadı. Klavye diktesini deneyebilirsin.';
+    };
+    r.onend = () => {
+      if (r === recognition) recognition = null;
+    };
+    r.onresult = (e) => {
+      if (r !== recognition || !dialog.open || !$('#phrase')) return;
+      $('#phrase').value = e.results[0][0].transcript;
+      spoken($('#phrase').value);
+    };
+    try {
+      r.start();
+    } catch {
+      recognition = null;
+      out.textContent = 'Mikrofon açılamadı.';
+    }
+  };
+};
+$('#mouse').onclick = () => {
+  popup(
+    'Fare kontrolü',
+    '<div id="cursor"><span>Fareyi burada hareket ettir</span></div><p>Sol tık seçer, sağ tık geri döner. Tekerlek yukarı ve aşağı gider. İmleç desteği uygulamaya bağlıdır.</p><button id="fallback">Yön moduna geç</button>'
+  );
+  const pad = $('#cursor');
+  let x = 0,
+    y = 0,
+    then = 0,
+    arrows = false;
+  $('#fallback').onclick = () => {
+    arrows = !arrows;
+    x = y = 0;
+    $('#fallback').textContent = arrows ? 'İmleç moduna geç' : 'Yön moduna geç';
+    pad.firstChild.textContent = arrows ? 'Hareketle menüde gezin' : 'Fareyi burada hareket ettir';
+  };
+  pad.onmouseenter = () => {
+    x = y = 0;
+  };
+  pad.onmousemove = (e) => {
+    if (!ready) return;
+    x += e.movementX;
+    y += e.movementY;
+    if (performance.now() - then < (arrows ? 175 : 45)) return;
+    if (arrows) {
+      if (Math.max(Math.abs(x), Math.abs(y)) < 30) return;
+      key(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'RIGHT' : 'LEFT') : y > 0 ? 'DOWN' : 'UP');
+    } else
+      send({
+        Cmd: 'Move',
+        Position: { x: Math.round(x * 2), y: Math.round(y * 2), Time: '0' },
+        TypeOfRemote: 'ProcessMouseDevice'
+      });
+    then = performance.now();
+    x = y = 0;
+  };
+  pad.onclick = () =>
+    arrows ? key('ENTER') : send({ Cmd: 'LeftClick', TypeOfRemote: 'ProcessMouseDevice' });
+  pad.oncontextmenu = (e) => {
+    e.preventDefault();
+    key('RETURN');
+  };
+  pad.onwheel = (e) => {
+    e.preventDefault();
+    key(e.deltaY > 0 ? 'DOWN' : 'UP');
+  };
+};
+function stopMedia() {
+  const id = mediaId;
+  mediaId = '';
+  if (id) post('stop', null, id).catch(() => {});
+  $('#library').lastChild.textContent = 'Mac’ten medya';
+}
+$('#library').onclick = () => {
+  if (mediaId) {
+    stopMedia();
+    return toast('Medya paylaşımı durdu');
+  }
+  if (share) return toast('Önce ekran paylaşımını durdur');
+  if (!connected()) return;
+  popup(
+    'Mac’ten medya',
+    '<p>Fotoğraf veya MP4 seç. En fazla 128 MB. Dosya aynı ağdaki TV için Mac belleğinde 30 dakika tutulur. Paylaşımı buradan durdurabilirsin.</p><input id="file" type="file" accept="image/jpeg,image/png,video/mp4"><output id="feedback"></output><button class="primary" id="playFile">TV’de aç</button>'
+  );
+  $('#playFile').onclick = async () => {
+    const file = $('#file').files[0],
+      out = $('#feedback'),
+      button = $('#playFile');
+    if (
+      !file ||
+      !['image/jpeg', 'image/png', 'video/mp4'].includes(file.type) ||
+      file.size > 134217728 ||
+      !file.size
+    )
+      return (out.textContent = 'JPG, PNG veya MP4 seç. Üst sınır 128 MB.');
+    button.disabled = true;
+    out.textContent = 'Medya hazırlanıyor…';
+    const target = ws;
+    try {
+      const r = await post('media', file);
+      if (!r.ok) throw Error();
+      const url = await r.text(),
+        id = url.split('/')[3];
+      if (!ready || ws !== target || !dialog.open || !button.isConnected) {
+        await post('stop', null, id);
+        return;
+      }
+      mediaId = id;
+      dialog.close();
+      $('#library').lastChild.textContent = 'Medyayı durdur';
+      launch(
+        apps.find((a) => /web browser|tarayıcı/i.test(a.name)) || {
+          appId: 'org.tizen.browser',
+          name: 'Web Browser'
+        },
+        url
+      );
+      setTimeout(() => {
+        if (mediaId === id) stopMedia();
+      }, 1800000);
+    } catch {
+      out.textContent = 'Paylaşım açılamadı.';
+      button.disabled = false;
+    }
+  };
 };

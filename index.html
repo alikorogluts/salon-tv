@@ -30,7 +30,13 @@
         <div class="row sources">
           <button data-k="TV">Canlı TV</button><button data-k="HDMI">HDMI</button>
         </div>
+        <div class="tools">
+          <button id="scenes" data-icon="moon">Modlar</button>
+          <button id="sleep" data-icon="timer">Uyku</button>
+          <button id="voice" data-icon="mic">Konuş</button>
+        </div>
         <div id="extras">
+          <button id="library" data-icon="play" hidden>Mac’ten medya</button>
           <button id="share" data-icon="screen">Ekranı yansıt</button
           ><button id="phone" data-icon="phone">Telefonda aç</button
           ><button id="keys" data-icon="keyboard">Klavye kısayolları</button>
@@ -39,7 +45,7 @@
       <section id="pad">
         <div class="heading">
           <h2>Kumanda</h2>
-          <button id="mode">Kaydırma</button>
+          <div class="row"><button id="mouse">Fare</button><button id="mode">Kaydırma</button></div>
         </div>
         <div class="phonekeys">
           <button data-k="SOURCE" data-icon="source" aria-label="Kaynak"></button

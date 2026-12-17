@@ -23,7 +23,7 @@ read "name?Samsung TV imza profilinin adını gir: "
 [[ "$name" =~ ^[a-zA-Z0-9_-]+$ ]] && grep -Fq "name=\"$name\"" "$profile" || exit 1
 out=$(mktemp -d)
 mkdir "$out/src"
-cp tv/{config.xml,index.html,icon.png,gece.jpg} "$out/src/"
+cp tv/{config.xml,index.html,icon.png,gece.jpg,hearth.mp4} "$out/src/"
 node scripts/remote-qr.cjs "$out/src/remote.js"
 "$cli" package -t wgt -s "$name" -o "$out" -- "$out/src"
 test -s "$out/Salon.wgt"

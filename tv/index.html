@@ -103,7 +103,7 @@
       .action {
         font-size: 31px;
         font-weight: bold;
-        padding: 0 37px;
+        padding: 0 24px;
         line-height: 78px;
         border-radius: 10px;
         background: #343338;
@@ -397,19 +397,145 @@
       #tip {
         margin-top: 24px;
       }
-    #pair { display:none; position:absolute; top:0; right:0; bottom:0; left:0; background:rgba(4,3,7,.86) }
-      #pairBox { position:absolute; top:205px; left:245px; width:1430px; height:670px; padding:88px; border-radius:36px; border:2px solid #55333b; background:linear-gradient(120deg,#341219,#16151b 58%); }
-      #pairCode {float:right; background:white; border-radius:20px; margin-left:48px}
-      #pairBox h2 {font-size:57px; margin:25px 0 32px; letter-spacing:-2px}
-      #pairBox p {font-size:31px; line-height:1.46; color:#eee5e6; margin:16px 0}
-      #pairBox small {font-size:24px;letter-spacing:4px; font-weight:bold; color:#ff6875}
-      #pairUrl {display:block; font-size:31px; margin:34px 0; color:white}
-      #pairBack {background:#dc1025; font-size:28px; border-radius:9px; padding:16px 38px}
-      #pairOpen svg {vertical-align:-5px; margin-right:15px}
+      #pair {
+        display: none;
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background: rgba(4, 3, 7, 0.86);
+      }
+      #pairBox {
+        position: absolute;
+        top: 205px;
+        left: 245px;
+        width: 1430px;
+        height: 670px;
+        padding: 88px;
+        border-radius: 36px;
+        border: 2px solid #55333b;
+        background: linear-gradient(120deg, #341219, #16151b 58%);
+      }
+      #pairCode {
+        float: right;
+        background: white;
+        border-radius: 20px;
+        margin-left: 48px;
+      }
+      #pairBox h2 {
+        font-size: 57px;
+        margin: 25px 0 32px;
+        letter-spacing: -2px;
+      }
+      #pairBox p {
+        font-size: 31px;
+        line-height: 1.46;
+        color: #eee5e6;
+        margin: 16px 0;
+      }
+      #pairBox small {
+        font-size: 24px;
+        letter-spacing: 4px;
+        font-weight: bold;
+        color: #ff6875;
+      }
+      #pairUrl {
+        display: block;
+        font-size: 31px;
+        margin: 34px 0;
+        color: white;
+      }
+      #pairBack {
+        background: #dc1025;
+        font-size: 28px;
+        border-radius: 9px;
+        padding: 16px 38px;
+      }
+      #pairOpen svg {
+        vertical-align: -5px;
+        margin-right: 15px;
+      }
+      #fire,
+      #shade,
+      #prefs {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #fire,
+      #prefs {
+        display: none;
+      }
+      #shade {
+        background:
+          linear-gradient(90deg, #0a0a0c 0%, rgba(10, 10, 12, 0.85) 26%, transparent 75%),
+          linear-gradient(0deg, #0a0a0c 28%, transparent 58%);
+      }
+      #prefs {
+        background: rgba(5, 4, 9, 0.82);
+        pointer-events: auto;
+      }
+      #prefsBox {
+        position: absolute;
+        right: 76px;
+        top: 54px;
+        width: 900px;
+        padding: 44px 50px;
+        border: 2px solid #55343b;
+        border-radius: 28px;
+        background: linear-gradient(145deg, #35131e, #16161b 50%);
+      }
+      #prefsBox button {
+        display: block;
+        width: 100%;
+        line-height: 65px;
+        border-radius: 10px;
+        font-size: 28px;
+        padding: 0 20px;
+        margin: 5px 0;
+        text-align: left;
+        background: #26262e;
+      }
+      #prefsBox button.focus {
+        background: #d90824;
+        box-shadow: 0 0 0 3px white;
+      }
+      #prefsBox b {
+        float: right;
+      }
+      #prefsBox p {
+        font-size: 24px;
+        color: #eacacc;
+        margin-bottom: 0;
+      }
+      #sheet {
+        padding-top: 30px;
+        height: 1000px;
+        top: 40px;
+      }
+      #sheet .line {
+        height: 51px;
+        line-height: 51px;
+      }
+      #sheet h3 {
+        margin: 22px 0 8px;
+      }
+      #sheet #tip {
+        margin-top: 15px;
+      }
+      #speed {
+        font-size: 24px;
+      }
     </style>
   </head>
   <body>
     <div id="screen">
+      <video id="fire" muted loop playsinline preload="none" src="hearth.mp4"></video>
+      <div id="shade"></div>
       <header>
         <div id="clock">
           <button id="weather">
@@ -433,7 +559,20 @@
         <button class="action" id="open"><i></i>Uygulamayı aç</button
         ><button class="action" id="pin"></button
         ><button class="action" id="info">Hava ve sistem</button
-        ><button class="action" id="pairOpen"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 2h10v10H2zM20 2h10v10H20zM2 20h10v10H2zM18 18h6v6h6v7M18 25v5h6M30 17v4"/></svg>Kumanda QR</button>
+        ><button class="action" id="pairOpen">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path
+              d="M2 2h10v10H2zM20 2h10v10H20zM2 20h10v10H2zM18 18h6v6h6v7M18 25v5h6M30 17v4"
+            /></svg
+          >Kumanda QR</button
+        ><button class="action" id="custom">Düzenle</button>
         <div id="note" role="status"></div>
       </div>
       <div id="shelf">
@@ -446,13 +585,20 @@
         ><span><b>↑ ↓</b> Satır değiştir</span><span><b>OK</b> Seç</span
         ><span><b>Geri</b> <span id="exitText">Çık</span></span>
       </footer>
+      <div id="prefs">
+        <div id="prefsBox">
+          <h2>Salon’u düzenle</h2>
+          <div id="options"></div>
+          <p id="guide"></p>
+        </div>
+      </div>
       <div id="pair" role="dialog" aria-label="Telefonu kumanda olarak kullan">
         <div id="pairBox">
           <canvas id="pairCode" width="492" height="492"></canvas>
           <small>SALON &nbsp; / &nbsp; MOBİL KUMANDA</small>
           <h2>Telefonla kontrol et</h2>
-          <p>Mac’te Salon açıkken telefonunu aynı<br>Wi-Fi ağına bağla ve QR kodu okut.</p>
-          <p>Telefonda <strong>Bağlan</strong>’a dokun. TV izin<br>isterse bağlantıyı onayla.</p>
+          <p>Mac’te Salon açıkken telefonunu aynı<br />Wi-Fi ağına bağla ve QR kodu okut.</p>
+          <p>Telefonda <strong>Bağlan</strong>’a dokun. TV izin<br />isterse bağlantıyı onayla.</p>
           <b id="pairUrl"></b>
           <button id="pairBack">Geri</button>
         </div>
@@ -470,6 +616,9 @@
           <div class="line"><b id="fw">—</b>Yazılım</div>
           <div class="line"><b id="os">—</b>Platform</div>
           <div class="line"><b id="res">—</b>Uygulama ekranı</div>
+          <div class="line"><b id="disk">—</b>Boş depolama</div>
+          <div class="line"><b id="network">—</b>Ağ</div>
+          <div class="line"><b id="speed">Sağ tuşla başlat</b>İnternet testi</div>
           <div id="tip">OK ile yenile &nbsp; · &nbsp; Geri ile kapat</div>
         </div>
       </div>
@@ -530,10 +679,158 @@
           page = -1,
           busy = false,
           grid = get('grid');
+        var original = entries.slice(),
+          prefs = {},
+          editing = false,
+          option = 0,
+          selected = 0;
+        try {
+          prefs = JSON.parse(read('layout3')) || {};
+        } catch (e) {}
+        var ids = original.map(function (a) {
+          return a[1];
+        });
+        var saved = Array.isArray(prefs.ids) ? prefs.ids : [];
+        prefs.ids = saved.concat(ids).filter(function (id, i, arr) {
+          return ids.indexOf(id) >= 0 && arr.indexOf(id) === i;
+        });
+        prefs.hidden = Array.isArray(prefs.hidden) ? prefs.hidden : [];
+        prefs.bg = Number(prefs.bg) || 0;
         function order() {
+          entries = prefs.ids
+            .map(function (id) {
+              return original[ids.indexOf(id)];
+            })
+            .filter(function (a) {
+              return prefs.hidden.indexOf(a[1]) < 0;
+            });
+          if (!entries.length) {
+            prefs.hidden = [];
+            entries = original.slice();
+          }
           if (indexOf(favorite) >= 0) entries.unshift(entries.splice(indexOf(favorite), 1)[0]);
         }
-        var original = entries.slice();
+        function scene() {
+          var video = get('fire'),
+            flame = prefs.bg === 2,
+            auto = !prefs.bg;
+          var hour = new Date().getHours(),
+            rainy = cache && cache.data.current.weather_code >= 51;
+          get('shade').style.opacity = flame ? '1' : '0';
+          get('screen').style.backgroundColor = '#0a0a0c';
+          get('shade').style.backgroundColor = flame
+            ? 'transparent'
+            : auto && rainy
+              ? '#132443'
+              : '#150923';
+          if (auto)
+            get('shade').style.opacity = rainy ? '.41' : hour >= 20 || hour < 6 ? '.31' : '0';
+          video.style.display = flame ? 'block' : 'none';
+          if (flame && !document.hidden) {
+            try {
+              video.muted = true;
+              var pending = video.play();
+              if (pending && pending.catch)
+                pending.catch(function () {
+                  video.style.display = 'none';
+                });
+            } catch (e) {
+              video.style.display = 'none';
+            }
+          } else if (video.pause) video.pause();
+          get('weather').style.display = prefs.weatherOff ? 'none' : 'inline-block';
+          get('date').style.display = prefs.dateOff ? 'none' : 'inline-block';
+          get('time').style.display = prefs.timeOff ? 'none' : 'inline-block';
+        }
+        function menu() {
+          var id = prefs.ids[selected],
+            name = original[ids.indexOf(id)][0];
+          var rows = [
+            ['Arka plan', ['Otomatik', 'Gün batımı', 'Şömine'][prefs.bg]],
+            ['Hava durumu', prefs.weatherOff ? 'Gizli' : 'Açık'],
+            ['Tarih', prefs.dateOff ? 'Gizli' : 'Açık'],
+            ['Saat', prefs.timeOff ? 'Gizli' : 'Açık'],
+            ['Uygulama seç', '‹  ' + name + '  ›'],
+            ['Sıra değiştir', '‹  ' + (selected + 1) + ' / ' + ids.length + '  ›'],
+            ['Ana ekranda göster', prefs.hidden.indexOf(id) < 0 ? 'Evet' : 'Hayır'],
+            ['Tümünü göster', ''],
+            ['Bitti', '']
+          ];
+          var box = get('options');
+          box.innerHTML = '';
+          rows.forEach(function (r, i) {
+            var btn = document.createElement('button');
+            btn.innerHTML = '<b>' + r[1] + '</b>' + r[0];
+            btn.className = i === option ? 'focus' : '';
+            btn.onclick = function () {
+              option = i;
+              adjust(1);
+            };
+            box.appendChild(btn);
+          });
+          get('guide').textContent =
+            '↑ ↓  Seç     ·     ← →  Değiştir     ·     Geri  Kaydet ve çık';
+        }
+        function edit() {
+          selected = prefs.ids.indexOf(entries[pos][1]);
+          editing = true;
+          option = 0;
+          get('prefs').style.display = 'block';
+          menu();
+        }
+        function finish() {
+          editing = false;
+          get('prefs').style.display = 'none';
+          action = -1;
+          paint();
+        }
+        function adjust(delta) {
+          var id = prefs.ids[selected],
+            hidden = prefs.hidden.indexOf(id),
+            key;
+          if (option === 0) prefs.bg = (prefs.bg + delta + 3) % 3;
+          if (option >= 1 && option <= 3) {
+            key = ['', 'weatherOff', 'dateOff', 'timeOff'][option];
+            prefs[key] = !prefs[key];
+          }
+          if (option === 4) selected = (selected + delta + ids.length) % ids.length;
+          if (option === 5) {
+            prefs.ids = entries
+              .map(function (a) {
+                return a[1];
+              })
+              .concat(
+                prefs.ids.filter(function (x) {
+                  return prefs.hidden.indexOf(x) >= 0;
+                })
+              );
+            selected = prefs.ids.indexOf(id);
+            if (hidden >= 0) prefs.hidden.splice(hidden, 1);
+            prefs.ids.splice(selected, 1);
+            selected = (selected + delta + ids.length) % ids.length;
+            prefs.ids.splice(selected, 0, id);
+            favorite = '';
+            save('favorite', '');
+          }
+          if (option === 6) {
+            if (hidden >= 0) prefs.hidden.splice(hidden, 1);
+            else if (entries.length > 1) prefs.hidden.push(id);
+            else {
+              get('guide').textContent = 'En az bir uygulama görünür kalmalı.';
+              return;
+            }
+          }
+          if (option === 7) prefs.hidden = [];
+          if (option === 8) return finish();
+          save('layout3', JSON.stringify(prefs));
+          order();
+          page = -1;
+          pos = Math.max(0, indexOf(prefs.ids[selected]));
+          paint();
+          scene();
+          menu();
+        }
+        get('custom').onclick = edit;
         order();
         pos = Math.max(0, indexOf(read('last')));
         function paint() {
@@ -543,7 +840,7 @@
           if (row !== page) {
             page = row;
             grid.innerHTML = '';
-            for (j = row * 6; j < row * 6 + 6; j++) {
+            for (j = row * 6; j < Math.min(entries.length, row * 6 + 6); j++) {
               var card = document.createElement('button');
               card.innerHTML = entries[j][4] + (entries[j][1] === favorite ? '<em>★</em>' : '');
               card.setAttribute('aria-label', entries[j][0]);
@@ -570,7 +867,12 @@
               ? '↑  Hızlı erişim    ↓  İşlemler'
               : '↓  Diğer uygulamalar';
           }
-          for (j = 0; j < 6; j++)
+          if (entries.length <= 6) {
+            get('pages').innerHTML = '';
+            get('next').textContent = '↑  İşlemler';
+          }
+          get('custom').className = 'action' + (action === 4 ? ' focus' : '');
+          for (j = 0; j < Math.min(6, entries.length - row * 6); j++)
             grid.children[j].className =
               'card ' + entries[row * 6 + j][2] + (action < 0 && j === pos % 6 ? ' focus' : '');
           get('name').textContent = current[0];
@@ -631,7 +933,12 @@
         get('open').onclick = launch;
         get('pin').onclick = pin;
         get('next').onclick = function () {
-          pos = (pos + 6) % 12;
+          if (entries.length <= 6) {
+            action = 0;
+            paint();
+            return;
+          }
+          pos = page ? pos - 6 : Math.min(entries.length - 1, pos + 6);
           action = -1;
           paint();
         };
@@ -663,6 +970,15 @@
         get('pairBack').onclick = closePair;
         document.onkeydown = function (e) {
           var k = e.keyCode;
+          if (editing) {
+            e.preventDefault();
+            if (k === 27 || k === 10009) finish();
+            else if (k === 38 || k === 40) {
+              option = (option + (k === 38 ? 8 : 1)) % 9;
+              menu();
+            } else if (k === 37 || k === 39 || (k === 13 && !e.repeat)) adjust(k === 37 ? -1 : 1);
+            return;
+          }
           if (pairing) {
             e.preventDefault();
             if (k === 27 || k === 10009 || (k === 13 && !e.repeat)) closePair();
@@ -671,12 +987,16 @@
           if (visible) {
             e.preventDefault();
             if (k === 27 || k === 10009) hideInfo();
+            else if (k === 39) runSpeed();
             else if (k === 13 && !e.repeat) refresh();
             return;
           }
           if (k === 37 || k === 39) {
-            if (action >= 0) action = Math.max(0, Math.min(3, action + (k === 37 ? -1 : 1)));
-            else pos = page * 6 + (((pos % 6) + (k === 37 ? 5 : 1)) % 6);
+            if (action >= 0) action = Math.max(0, Math.min(4, action + (k === 37 ? -1 : 1)));
+            else {
+              var count = Math.min(6, entries.length - page * 6);
+              pos = page * 6 + (((pos % 6) + count + (k === 37 ? -1 : 1)) % count);
+            }
           } else if (k === 38) {
             if (action < 0) {
               if (page) pos -= 6;
@@ -684,12 +1004,13 @@
             }
           } else if (k === 40) {
             if (action >= 0) action = -1;
-            else if (!page) pos += 6;
+            else if (!page && entries.length > 6) pos = Math.min(entries.length - 1, pos + 6);
             else action = 0;
           } else if (k === 13) {
             e.preventDefault();
             if (!e.repeat) {
-              if (action === 3) showPair();
+              if (action === 4) edit();
+              else if (action === 3) showPair();
               else if (action === 2) showInfo();
               else if (action === 1) pin();
               else launch();
@@ -731,7 +1052,58 @@
           visible = false;
           get('panel').style.display = 'none';
         }
+        var testing = false;
+        function runSpeed() {
+          if (testing) return;
+          testing = true;
+          get('speed').textContent = 'Ölçülüyor…';
+          function sample(bytes, done) {
+            var x = new XMLHttpRequest(),
+              start = Date.now();
+            function failed() {
+              testing = false;
+              get('speed').textContent = 'Ölçülemedi · → tekrar dene';
+            }
+            try {
+              x.open(
+                'GET',
+                'https://speed.cloudflare.com/__down?bytes=' + bytes + '&t=' + start,
+                true
+              );
+              x.responseType = 'arraybuffer';
+              x.timeout = 16000;
+              x.ontimeout = x.onerror = failed;
+              x.onload = function () {
+                if (x.status !== 200 || !x.response || x.response.byteLength !== bytes)
+                  return failed();
+                done(Math.max(1, Date.now() - start));
+              };
+              x.send();
+            } catch (e) {
+              failed();
+            }
+          }
+          sample(1000, function (ms) {
+            sample(2000000, function (t) {
+              testing = false;
+              get('speed').textContent = (16000 / t).toFixed(1) + ' Mbps  ·  ' + ms + ' ms';
+            });
+          });
+        }
+        get('speed').onclick = runSpeed;
         function showInfo() {
+          get('network').textContent = navigator.onLine ? 'Çevrimiçi' : 'Çevrimdışı';
+          get('disk').textContent = 'Bilgi yok';
+          try {
+            tizen.systeminfo.getPropertyValue('NETWORK', function (n) {
+              get('network').textContent = n.networkType || 'Bilgi yok';
+            });
+            tizen.systeminfo.getPropertyValue('STORAGE', function (d) {
+              if (d.units.length && typeof d.units[0].availableCapacity === 'number')
+                get('disk').textContent =
+                  Math.round(d.units[0].availableCapacity / 1048576) + ' MB';
+            });
+          } catch (e) {}
           visible = true;
           get('panel').style.display = 'block';
           get('res').textContent = innerWidth + ' × ' + innerHeight;
@@ -818,6 +1190,7 @@
           }
           var c = d.current,
             a = d.daily;
+          scene();
           get('mini').textContent = stale ? '' : deg(c.temperature_2m);
           get('temp').textContent = deg(c.temperature_2m);
           get('conditions').textContent = condition(c.weather_code);
@@ -896,12 +1269,17 @@
         setTimeout(checkWeather, 500);
         setInterval(checkWeather, 1800000);
         document.addEventListener('visibilitychange', function () {
+          scene();
           if (!document.hidden) checkWeather();
         });
         window.onresize = resize;
         resize();
         clock();
         setInterval(clock, 15000);
+        scene();
+        setInterval(function () {
+          if (!prefs.bg) scene();
+        }, 600000);
         paint();
       })();
     </script>
