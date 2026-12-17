@@ -91,6 +91,12 @@ function handle(req, res) {
       return services
         .checkUpdate()
         .then((result) => send(200, JSON.stringify(result), 'application/json'));
+    if (p === '/Salon-Cep.html') {
+      const path = __dirname + '/build' + p;
+      if (!fs.existsSync(path)) return send(404);
+      res.setHeader('Content-Disposition', 'attachment; filename="Salon-Cep.html"');
+      return send(200, fs.readFileSync(path), 'text/html; charset=utf-8');
+    }
     if (p === '/Salon-Telefon.zip') {
       const file = __dirname + '/build/Salon-Telefon.zip';
       if (!fs.existsSync(file)) return send(404);

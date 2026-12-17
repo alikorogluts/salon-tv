@@ -34,7 +34,17 @@ all('[data-icon]').forEach((b) =>
       '"/></svg>'
   )
 );
-let ip = localStorage.getItem('tv') || '192.168.1.12',
+const pocket = !/^https?:$/.test(location.protocol);
+const prefsStore = (() => {
+  try {
+    localStorage.setItem('salon.probe','1');
+    localStorage.removeItem('salon.probe');
+    return localStorage;
+  } catch {
+    return { getItem(key) { return this[key]; } };
+  }
+})();
+let ip = prefsStore.getItem('tv') || '192.168.1.12',
   ws,
   ready = false,
   timer,
@@ -112,7 +122,7 @@ function refresh() {
 }
 let searching = false;
 async function findTV() {
-  if (searching) return null;
+  if (pocket || searching) return null;
   searching = true;
   try {
     const r = await fetch('/discover', { signal: AbortSignal.timeout(7500), cache: 'no-store' });
@@ -153,13 +163,13 @@ function connect(retry = true) {
     s.onerror = s.onclose = async () => {
       if (ws !== s) return;
       const oldIP = ip,
-        discover = retry === true && !ready;
+        discover = !pocket && retry === true && !ready;
       stop(discover ? 'TV aranıyor…' : 'TV bağlantısı kesildi. Tekrar bağlan.');
       if (!discover) return;
       const address = await findTV();
       if (ws || oldIP !== ip) return;
       if (address && address !== oldIP) {
-        ip = localStorage.tv = address;
+        ip = prefsStore.tv = address;
         connect(false);
       } else state('TV bulunamadı. Ağ iznini ve TV adresini kontrol et.');
     };
@@ -338,7 +348,7 @@ const map = {
   ' ': 'PLAY',
   p: 'PAUSE'
 };
-let shortcuts = localStorage.keysOn !== '0';
+let shortcuts = prefsStore.keysOn !== '0';
 document.addEventListener('keydown', (e) => {
   if (
     !ready ||
@@ -374,7 +384,7 @@ $('#keys').onclick = () => {
   );
   c.querySelector('button').onclick = () => {
     shortcuts = !shortcuts;
-    localStorage.keysOn = shortcuts ? '1' : '0';
+    prefsStore.keysOn = shortcuts ? '1' : '0';
     dialog.close();
   };
 };
@@ -394,6 +404,7 @@ $('#settings').onclick = () => {
     '<p>Samsung UE49K6500 · Aynı Wi-Fi ağına bağlan. TV’de cihaz iznini onayla.</p><label>TV IP adresi<input id="ip" inputmode="decimal"></label><button>Kaydet ve bağlan</button><button id="findTV">TV’yi otomatik bul</button><output id="found"></output>'
   );
   $('#ip').value = ip;
+  $('#findTV').hidden = pocket;
   $('#findTV').onclick = async () => {
     const output = $('#found'),
       input = $('#ip');
@@ -413,7 +424,7 @@ $('#settings').onclick = () => {
     )
       return alert('Geçerli bir yerel IP adresi gir.');
     stop('');
-    ip = localStorage.tv = v;
+    ip = prefsStore.tv = v;
     dialog.close();
     connect();
   };
@@ -597,13 +608,13 @@ async function sceneRun(movie) {
   sceneBusy = true;
   const socket = ws;
   try {
-    const count = movie ? Math.min(5, Number(localStorage.movieDown || '0')) : 5;
+    const count = movie ? Math.min(5, Number(prefsStore.movieDown || '0')) : 5;
     for (let i = 0; i < count && ready && ws === socket; i++) {
       key('VOLDOWN');
       await new Promise((r) => setTimeout(r, 210));
     }
     if (!ready || ws !== socket) return;
-    if (movie) launch(defaults.find((a) => a.appId === localStorage.movieApp) || defaults[1]);
+    if (movie) launch(defaults.find((a) => a.appId === prefsStore.movieApp) || defaults[1]);
     else toast('Gece modu · Ses azaltma komutları gönderildi');
   } finally {
     sceneBusy = false;
@@ -615,15 +626,15 @@ $('#scenes').onclick = () => {
     '<button id="night">Gece · Sesi 5 kademe azalt</button><label for="film">Sinema uygulaması</label><select id="film"></select><label for="steps">Açılışta sesi azalt</label><select id="steps"><option value="0">Değiştirme</option><option value="3">3 kademe</option><option value="5">5 kademe</option></select><button class="primary" id="movie">Sinema modunu başlat</button>'
   );
   defaults.forEach((a) => $('#film').add(new Option(a.name, a.appId)));
-  $('#film').value = localStorage.movieApp || defaults[1].appId;
-  $('#steps').value = localStorage.movieDown || '0';
+  $('#film').value = prefsStore.movieApp || defaults[1].appId;
+  $('#steps').value = prefsStore.movieDown || '0';
   $('#night').onclick = () => {
     dialog.close();
     sceneRun(false);
   };
   $('#movie').onclick = () => {
-    localStorage.movieApp = $('#film').value;
-    localStorage.movieDown = $('#steps').value;
+    prefsStore.movieApp = $('#film').value;
+    prefsStore.movieDown = $('#steps').value;
     dialog.close();
     sceneRun(true);
   };
@@ -807,7 +818,7 @@ $('#library').onclick = () => {
   };
 };
 
-const version = '1.4.0';
+const version = '1.5.0';
 let offline = false,
   installPrompt,
   release,
@@ -821,7 +832,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   installPrompt = e;
 });
-if (window.isSecureContext && 'serviceWorker' in navigator) {
+if (!pocket && window.isSecureContext && 'serviceWorker' in navigator) {
   navigator.serviceWorker
     .register('./sw.js', { updateViaCache: 'none' })
     .then(() => navigator.serviceWorker.ready)
@@ -833,14 +844,16 @@ if (window.isSecureContext && 'serviceWorker' in navigator) {
       offline = false;
     });
 }
+if (pocket) $('#install').lastChild.textContent = 'Cep sürümü · Yerel';
 $('#install').onclick = () => {
+  if (pocket) return popup('Cep sürümü', '<p>Bu dosya Mac olmadan çalışır. TV ile aynı Wi-Fi ağına bağlan. IP değişirse bağlantı ayarlarından güncelle. Apple Music internet gerektirir.</p>');
   const phoneHome = location.hostname === '127.0.0.1' && location.port === '8732';
   const download = !phoneHome
-    ? '<a class="download" download href="/Salon-Telefon.zip">Telefon paketini indir</a>'
+    ? '<a class="download" download href="/Salon-Cep.html">Tek dosya indir · Salon Cep</a><p>Dosyayı JavaScript destekli bir tarayıcıda aç. Önizleme çalışmazsa aşağıdaki paketi kullan.</p><a class="download" download href="/Salon-Telefon.zip">PWA paketini indir</a>'
     : '';
   const instructions = offline
     ? 'Bu cihazda arayüz saklandı. iPhone’da Safari → Paylaş → Ana Ekrana Ekle, Android’de Chrome → Ana ekrana ekle. Kurulumdan sonra simgeyi bir kez aç ve “Çevrimdışı hazır” yazısını kontrol et.'
-    : 'Ev ağındaki HTTP sayfası telefonda çevrimdışı kurulum yapamaz. Telefon paketini aç, telefonda Python 3 ile phone.py dosyasını çalıştır ve aynı telefonda http://127.0.0.1:8732/ adresini aç. Alternatif olarak güvenilen yerel HTTPS kullan.';
+    : 'Tek dosyayı kaydedip yerel olarak açabilirsin. Ana ekran kurulumu için PWA paketini aç, telefonda Python 3 ile phone.py dosyasını çalıştır ve aynı telefonda http://127.0.0.1:8732/ adresini aç. Alternatif olarak güvenilen yerel HTTPS kullan.';
   popup(
     'Çevrimdışı kumanda',
     '<p>' +
@@ -920,3 +933,45 @@ if (location.origin === 'http://127.0.0.1:8731')
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) updateStatus();
 });
+
+function appleLink(value) {
+  try {
+    const url = new URL(value);
+    if (url.origin === 'https://music.apple.com' && !url.username && !url.password)
+      return url.href;
+  } catch {}
+  return '';
+}
+$('#music').onclick = () => {
+  popup('Apple Music',
+    '<p>Müzik bu cihazda veya bağlı ses çıkışında çalar. TV’ye aktarılmaz.</p>' +
+    '<input id="song" type="search" placeholder="Şarkı, sanatçı veya albüm" aria-label="Apple Music’te ara">' +
+    '<a class="download" target="_blank" rel="noopener noreferrer" id="appleListen" href="https://music.apple.com/tr/">Apple Music’i aç ↗</a>' +
+    '<label>Favori liste veya albüm<input id="playlist" type="url" placeholder="https://music.apple.com/…"></label>' +
+    '<button id="saveMusic">Kaydet</button><output id="musicStatus"></output>' +
+    '<a id="favoriteMusic" class="download" target="_blank" rel="noopener noreferrer" hidden>Favorimi aç ↗</a>');
+  const input = $('#song'), link = $('#appleListen'), list = $('#playlist'), fav = $('#favoriteMusic');
+  input.oninput = () => {
+    const term = input.value.trim();
+    link.href = 'https://music.apple.com/tr/' + (term ? 'search?term=' + encodeURIComponent(term) : '');
+    link.textContent = term ? 'Apple Music’te ara ↗' : 'Apple Music’i aç ↗';
+  };
+  input.onkeydown = e => { if (e.key === 'Enter') link.click(); };
+  function showFavorite() {
+    list.value = appleLink(prefsStore.music);
+    fav.hidden = !list.value;
+    if (list.value) fav.href = list.value;
+    else fav.removeAttribute('href');
+  }
+  showFavorite();
+  $('#saveMusic').onclick = () => {
+    const value = list.value.trim(), out = $('#musicStatus');
+    if (value && !appleLink(value)) {
+      out.textContent = 'music.apple.com paylaşım bağlantısı gir.';
+      return;
+    }
+    prefsStore.music = appleLink(value);
+    showFavorite();
+    out.textContent = value ? 'Favori kaydedildi.' : 'Favori kaldırıldı.';
+  };
+};

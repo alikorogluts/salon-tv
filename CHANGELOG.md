@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 1.5.0
+
+- Mac olmadan kullanılabilen tek dosyalık cep kumandası.
+- TV’de Apple Music QR kodu, telefonda arama ve favori bağlantısı.
+- TV başlatıcısında devam ettirilen oturumların tanınması.
+
 ## 1.4.0
 
 - iOS ve Android için yerel PWA paketi, çevrimdışı arayüz ve isteğe bağlı HTTPS.
