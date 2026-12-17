@@ -1,6 +1,6 @@
 {
   "name": "salon-tv",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "Local remote and TV launcher for Samsung Tizen",
   "engines": { "node": ">=22.4" },

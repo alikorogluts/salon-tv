@@ -949,15 +949,4 @@ form button {
 }
 .download{display:block;text-align:center;background:#cc1026;color:white;padding:14px;border-radius:12px;text-decoration:none;font-weight:600}
 
-#music {
-  width: 100%;
-  margin-top: 10px;
-  background: linear-gradient(110deg,#a40a33,#c51639);
-  min-height: 48px;
-  color: white;
-}
-#music span { font-size: 22px }
-#music small { font-size: 12px; color: #fff }
 #content .download { margin: 12px 0 }
-#content .download[hidden] { display:none }
-#musicStatus { display:block; margin:8px 0 }

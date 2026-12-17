@@ -446,7 +446,7 @@
         margin: 34px 0;
         color: white;
       }
-      #pairSwitch, #pairBack {
+      #pairBack {
         background: #dc1025;
         font-size: 28px;
         border-radius: 9px;
@@ -614,7 +614,7 @@
             <path
               d="M2 2h10v10H2zM20 2h10v10H20zM2 20h10v10H2zM18 18h6v6h6v7M18 25v5h6M30 17v4"
             /></svg
-          >QR ve müzik</button
+          >Kumanda QR</button
         ><button class="action" id="custom">Düzenle</button>
         <div id="note" role="status"></div>
       </div>
@@ -641,12 +641,12 @@
       <div id="pair" role="dialog" aria-label="Telefonu kumanda olarak kullan">
         <div id="pairBox">
           <canvas id="pairCode" width="492" height="492"></canvas>
-          <small id="pairLabel"></small>
-          <h2 id="pairTitle"></h2>
-          <p id="pairIntro"></p>
-          <p id="pairHint"></p>
+          <small>SALON &nbsp; / &nbsp; MOBİL KUMANDA</small>
+          <h2>Telefonla kontrol et</h2>
+          <p>Mac’te Salon açıkken telefonunu aynı<br />Wi-Fi ağına bağla ve QR kodu okut.</p>
+          <p>Cep sürümünü kaydettiysen doğrudan<br />telefondan aç ve <strong>Bağlan</strong>’a dokun.</p>
           <b id="pairUrl"></b>
-          <button id="pairBack">Geri</button> <button id="pairSwitch"></button>
+          <button id="pairBack">Geri</button>
         </div>
       </div>
       <div id="panel" role="dialog" aria-label="Hava ve sistem">
@@ -1039,20 +1039,13 @@
           action = -1;
           paint();
         };
-        var pairing = false, musicMode = false;
-        function showPair(music) {
-          musicMode = music === true;
+        var pairing = false;
+        function showPair() {
           var code = window.salonRemote;
-          if (musicMode && code) code = code.music;
           if (!code) {
             get('note').textContent = 'QR kodu için Mac’te TV-Kur.command çalıştır.';
             return;
           }
-          get('pairLabel').textContent = musicMode ? 'SALON  /  MÜZİK' : 'SALON  /  MOBİL KUMANDA';
-          get('pairTitle').textContent = musicMode ? 'Apple Music' : 'Telefonla kontrol et';
-          get('pairIntro').textContent = musicMode ? 'Telefonunun kamerasıyla kodu okut. Apple Music telefonda açılır.' : 'İlk kurulum için Mac’te Salon’u aç. Aynı Wi-Fi ağında kodu okut.';
-          get('pairHint').textContent = musicMode ? 'Ses telefondan veya bağlı hoparlörden gelir. Mac gerekmez.' : 'Cep sürümünü kaydettiysen doğrudan telefondan aç ve Bağlan’a dokun.';
-          get('pairSwitch').textContent = musicMode ? '← Kumanda' : 'Apple Music →';
           var ctx = get('pairCode').getContext('2d');
           ctx.fillStyle = '#fff';
           ctx.fillRect(0, 0, 492, 492);
@@ -1071,7 +1064,6 @@
           get('pair').style.display = 'none';
         }
         get('pairOpen').onclick = showPair;
-        get('pairSwitch').onclick = function () { showPair(!musicMode); };
         get('pairBack').onclick = closePair;
         document.onkeydown = function (e) {
           if (wake()) {
@@ -1090,7 +1082,6 @@
           }
           if (pairing) {
             e.preventDefault();
-            if (k === 37 || k === 39) showPair(k === 39);
             if (k === 27 || k === 10009 || (k === 13 && !e.repeat)) closePair();
             return;
           }

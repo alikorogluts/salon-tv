@@ -818,7 +818,7 @@ $('#library').onclick = () => {
   };
 };
 
-const version = '1.5.0';
+const version = '1.5.1';
 let offline = false,
   installPrompt,
   release,
@@ -846,7 +846,7 @@ if (!pocket && window.isSecureContext && 'serviceWorker' in navigator) {
 }
 if (pocket) $('#install').lastChild.textContent = 'Cep sürümü · Yerel';
 $('#install').onclick = () => {
-  if (pocket) return popup('Cep sürümü', '<p>Bu dosya Mac olmadan çalışır. TV ile aynı Wi-Fi ağına bağlan. IP değişirse bağlantı ayarlarından güncelle. Apple Music internet gerektirir.</p>');
+  if (pocket) return popup('Cep sürümü', '<p>Bu dosya Mac olmadan çalışır. TV ile aynı Wi-Fi ağına bağlan. IP değişirse bağlantı ayarlarından güncelle.</p>');
   const phoneHome = location.hostname === '127.0.0.1' && location.port === '8732';
   const download = !phoneHome
     ? '<a class="download" download href="/Salon-Cep.html">Tek dosya indir · Salon Cep</a><p>Dosyayı JavaScript destekli bir tarayıcıda aç. Önizleme çalışmazsa aşağıdaki paketi kullan.</p><a class="download" download href="/Salon-Telefon.zip">PWA paketini indir</a>'
@@ -933,45 +933,3 @@ if (location.origin === 'http://127.0.0.1:8731')
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) updateStatus();
 });
-
-function appleLink(value) {
-  try {
-    const url = new URL(value);
-    if (url.origin === 'https://music.apple.com' && !url.username && !url.password)
-      return url.href;
-  } catch {}
-  return '';
-}
-$('#music').onclick = () => {
-  popup('Apple Music',
-    '<p>Müzik bu cihazda veya bağlı ses çıkışında çalar. TV’ye aktarılmaz.</p>' +
-    '<input id="song" type="search" placeholder="Şarkı, sanatçı veya albüm" aria-label="Apple Music’te ara">' +
-    '<a class="download" target="_blank" rel="noopener noreferrer" id="appleListen" href="https://music.apple.com/tr/">Apple Music’i aç ↗</a>' +
-    '<label>Favori liste veya albüm<input id="playlist" type="url" placeholder="https://music.apple.com/…"></label>' +
-    '<button id="saveMusic">Kaydet</button><output id="musicStatus"></output>' +
-    '<a id="favoriteMusic" class="download" target="_blank" rel="noopener noreferrer" hidden>Favorimi aç ↗</a>');
-  const input = $('#song'), link = $('#appleListen'), list = $('#playlist'), fav = $('#favoriteMusic');
-  input.oninput = () => {
-    const term = input.value.trim();
-    link.href = 'https://music.apple.com/tr/' + (term ? 'search?term=' + encodeURIComponent(term) : '');
-    link.textContent = term ? 'Apple Music’te ara ↗' : 'Apple Music’i aç ↗';
-  };
-  input.onkeydown = e => { if (e.key === 'Enter') link.click(); };
-  function showFavorite() {
-    list.value = appleLink(prefsStore.music);
-    fav.hidden = !list.value;
-    if (list.value) fav.href = list.value;
-    else fav.removeAttribute('href');
-  }
-  showFavorite();
-  $('#saveMusic').onclick = () => {
-    const value = list.value.trim(), out = $('#musicStatus');
-    if (value && !appleLink(value)) {
-      out.textContent = 'music.apple.com paylaşım bağlantısı gir.';
-      return;
-    }
-    prefsStore.music = appleLink(value);
-    showFavorite();
-    out.textContent = value ? 'Favori kaydedildi.' : 'Favori kaldırıldı.';
-  };
-};

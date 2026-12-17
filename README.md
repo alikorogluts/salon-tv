@@ -4,7 +4,7 @@
 
 Samsung TV için kumandayla gezilebilen bir ana ekran ve aynı ağdaki telefon veya Mac üzerinden çalışan bir web kumandası. İki bileşen birbirinden bağımsız çalışır.
 
-**Sürüm 1.5.0** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
+**Sürüm 1.5.1** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
 
 [Kurulum](docs/kurulum.md) · [Sertifika sorunları](docs/sertifika.md) · [Değişiklikler](CHANGELOG.md)
 
@@ -30,8 +30,6 @@ Mac’te [kumandayı aç](http://127.0.0.1:8731/), ayarlardan TV’nin IP adresi
 ## Salon 1.5
 
 **Cep sürümü** için ev ağındaki kumandadan Çevrimdışı kumanda → Tek dosya indir’i seç. Salon-Cep.html dosyasını yerel JavaScript ve WebSocket destekleyen bir tarayıcıyla aç. Mac kapalıyken aynı Wi-Fi üzerinden TV IP’sine doğrudan bağlanır. IP değişirse ayarlardan güncelle. Dosya önizleyicisi kısıtlıysa aşağıdaki PWA yöntemini kullan. Depolama izni yoksa tercihler yalnız geçerli oturumda saklanır.
-
-**Apple Music** için TV’de QR ve müzik → sağ ok yolunu izle. Kod doğrudan Apple Music’i telefonda açar. Sol ok kumanda koduna döner. Kumandanın Uygulamalar sekmesinden arama yapabilir ve bir music.apple.com bağlantısı kaydedebilirsin. Apple Music internet gerektirir. Müzik bağlantıyı açan cihazda çalar. UE49K6500 için yerleşik Apple Music veya AirPlay desteği eklenmez.
 
 ## Salon 1.4
 

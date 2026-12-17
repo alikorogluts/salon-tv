@@ -1,5 +1,9 @@
 # Sürüm geçmişi
 
+## 1.5.1
+
+- Müzik kısayolu kaldırıldı. QR ekranı yeniden yalnızca kumandayı açıyor.
+
 ## 1.5.0
 
 - Mac olmadan kullanılabilen tek dosyalık cep kumandası.

@@ -68,21 +68,3 @@ const worker = {
   }
   console.log('Offline shell and private route exclusion passed.');
 })();
-
-const elements = {};
-const ctx = {
-  URL, prefsStore: {}, popup() {},
-  $: id => elements[id] ??= { removeAttribute(key) { delete this[key]; } }
-};
-const code = fs.readFileSync('app.js', 'utf8');
-vm.runInNewContext(code.slice(code.indexOf('function appleLink')), ctx);
-elements['#music'].onclick();
-elements['#song'].value = 'Şarkı & 1';
-elements['#song'].oninput();
-assert.equal(new URL(elements['#appleListen'].href).searchParams.get('term'), 'Şarkı & 1');
-for (const url of ['http://music.apple.com', 'https://music.apple.com.fake.example', 'javascript:alert(0)'])
-  assert.equal(ctx.appleLink(url), '');
-elements['#playlist'].value = 'https://music.apple.com/tr/playlist/abc';
-elements['#saveMusic'].onclick();
-assert.equal(elements['#favoriteMusic'].href, elements['#playlist'].value);
-console.log('Apple Music search, origin and favorite passed.');

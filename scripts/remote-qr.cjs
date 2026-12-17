@@ -8,9 +8,6 @@ function remoteCode() {
   )?.address;
   if (!ip) throw Error('Mac’i TV ile aynı 192.168.1.x ağına bağla.');
   const url = 'http://' + ip + ':8731/';
-  return { ...encode(url), music: encode('https://music.apple.com/tr/') };
-}
-function encode(url) {
   const qr = new QR(4, 2); // 33 modules, high error correction
   qr.addData(url);
   qr.make();

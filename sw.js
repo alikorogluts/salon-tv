@@ -1,4 +1,4 @@
-const cacheName = 'salon-1.5.0-2';
+const cacheName = 'salon-1.5.1-3';
 const shell = [
   './',
   './app.js',
