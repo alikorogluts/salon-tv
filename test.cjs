@@ -8,7 +8,7 @@ const assert = require('node:assert/strict'),
   assert.equal((await get('/server.cjs')).status, 404);
   assert.equal((await get('/qr')).status, 200);
   assert.equal((await fetch(origin + '/start', { method: 'POST' })).status, 403);
-  const headers = { origin, 'x-salon': key, 'x-tv': new URL(url).hostname };
+  const headers = { origin, 'x-salon': key, 'x-tv': new URL(url).hostname === '127.0.0.2' ? '127.0.0.1' : new URL(url).hostname };
   const post = (p, body) => fetch(origin + p, { headers, method: 'POST', body });
   const route = await (await post('/start')).text();
   headers['x-id'] = route.split('/')[3];
