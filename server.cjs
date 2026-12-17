@@ -5,7 +5,7 @@ const http = require('node:http'),
   QR = require('./QRCode');
 const https = require('node:https');
 const tlsDir = process.env.SALON_TLS_DIR;
-const lan = Object.values(os.networkInterfaces())
+const lan = process.env.SALON_TEST === "1" && process.platform === "linux" ? ["127.0.0.2"] : Object.values(os.networkInterfaces())
   .flat()
   .filter(
     (a) =>

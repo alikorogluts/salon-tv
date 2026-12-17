@@ -2,6 +2,8 @@
 
 # Salon TV
 
+[![Remote and launcher](https://github.com/alikorogluts/salon-tv/actions/workflows/ci.yml/badge.svg)](https://github.com/alikorogluts/salon-tv/actions/workflows/ci.yml)
+
 Samsung TV için kumandayla gezilebilen bir ana ekran ve aynı ağdaki telefon veya Mac üzerinden çalışan bir web kumandası. İki bileşen birbirinden bağımsız çalışır.
 
 **Sürüm 1.5.1** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+

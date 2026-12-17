@@ -52,7 +52,7 @@ const document = {
   createElement: makeElement,
   addEventListener() {}
 };
-const remote = require('./remote-qr.cjs')();
+const remote = require('./remote-qr.cjs')({wifi: [{family: 'IPv4', address: '192.168.1.13'}]});
 assert.equal(remote.rows.length, 33);
 require('node:vm').runInNewContext(code, {
   window: { salonRemote: remote },

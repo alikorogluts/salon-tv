@@ -2,8 +2,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const QR = require('../QRCode');
 
-function remoteCode() {
-  const ip = Object.values(os.networkInterfaces()).flat().find(
+function remoteCode(interfaces = os.networkInterfaces()) {
+  const ip = Object.values(interfaces).flat().find(
     x => !x.internal && x.family === 'IPv4' && x.address.startsWith('192.168.1.')
   )?.address;
   if (!ip) throw Error('Mac’i TV ile aynı 192.168.1.x ağına bağla.');
