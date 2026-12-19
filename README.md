@@ -4,26 +4,25 @@
 
 [![Remote and launcher](https://github.com/alikorogluts/salon-tv/actions/workflows/ci.yml/badge.svg)](https://github.com/alikorogluts/salon-tv/actions/workflows/ci.yml)
 
-Samsung TV için kumandayla gezilebilen bir ana ekran ve aynı ağdaki telefon veya Mac üzerinden çalışan bir web kumandası. İki bileşen birbirinden bağımsız çalışır.
+A remote-friendly home screen for Samsung TVs and a local web remote that can be used from a phone or Mac on the same network. Both components operate independently. Salon is designed to make an older TV easier to navigate while preserving local control and the existing Smart Hub.
 
-**Sürüm 1.5.1** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
+**Version 1.5.1** · Samsung UE49K6500 · Tizen 2.4 · Node.js 22.4+
 
-[Kurulum](docs/kurulum.md) · [Sertifika sorunları](docs/sertifika.md) · [Değişiklikler](CHANGELOG.md)
+[Installation](docs/kurulum.md) · [Certificate troubleshooting](docs/sertifika.md) · [Changelog](CHANGELOG.md)
 
+## Application screenshots
 
-## Uygulama ekranları
+Captures from the actual source running in a local browser. The remote is displayed without a physical TV connection, while the TV launcher is shown in its browser preview.
 
-Gerçek kaynak kodundan yerel tarayıcıda alınan görüntüler. Kumanda fiziksel TV'ye bağlanmadan, TV başlatıcısı ise tarayıcı önizlemesinde gösterilmiştir.
+**Web remote**
 
-**Web kumandası**
+[![Salon TV web remote](docs/screenshots/web-remote.jpg)](docs/screenshots/web-remote.jpg)
 
-[![Salon TV web kumandası](docs/screenshots/web-remote.jpg)](docs/screenshots/web-remote.jpg)
+**TV home screen**
 
-**TV ana ekranı**
+[![Salon TV launcher](docs/screenshots/tv-launcher.jpg)](docs/screenshots/tv-launcher.jpg)
 
-[![Salon TV başlatıcısı](docs/screenshots/tv-launcher.jpg)](docs/screenshots/tv-launcher.jpg)
-
-## Hızlı başlangıç
+## Quick start
 
 ```sh
 git clone https://github.com/alikorogluts/salon-tv.git
@@ -31,62 +30,66 @@ cd salon-tv
 npm start
 ```
 
-Mac’te [kumandayı aç](http://127.0.0.1:8731/), ayarlardan TV’nin IP adresini kontrol et ve **Bağlan** düğmesine bas. TV sorarsa bağlantıya izin ver. Telefonda kullanmak için aynı Wi-Fi ağına bağlan ve **Telefonda aç** bölümündeki QR kodu okut. Çalışma zamanında npm paketi yüklemek gerekmez.
+On the Mac, [open the remote](http://127.0.0.1:8731/), check the TV's IP address in Settings, and press **Connect** (`Bağlan`). If the TV prompts you, allow the connection. To use your phone, join the same Wi-Fi network and scan the QR code in the **Open on phone** (`Telefonda aç`) section. Runtime npm package installation is not required.
 
-| Bileşen | Nasıl kullanılır |
+The interface is currently Turkish; original control labels are provided alongside their English descriptions where useful.
+
+| Component | How to use it |
 | --- | --- |
-| Web kumandası | Telefon için kaydırma, sayı ve medya tuşları. Bilgisayar için klavye kısayolları ve metin girişi. |
-| Salon TV | 12 kısayol, favori sabitleme, son seçimi hatırlama, saat ve tarih. Yalnızca yüklü uygulamalar başlatılabilir. |
-| Kumanda QR | İlk sırada ↑ → → → OK ile kodu aç. Aynı Wi-Fi ağında telefon kamerasıyla okut ve Bağlan’a dokun. Geri ile kapat. |
-| Hava ve sistem | İlk sıradan ↑ → → OK ile Akçaabat tahmini ve cihaz özelliklerini aç. Geri ile kapat. |
-| Mac uygulaması | Swift başlatıcı yerel sunucuyu açar. Chrome ile deneysel görüntü aktarımı sessizdir ve yaklaşık 5–7 kare/sn çalışır. |
-| Açılış takibi | Mac açıkken ağdaki güç değişimini izleyip TV’ye bir açma isteği yollar. Ağ kesintisi de açılış gibi algılanabilir. |
+| Web remote | Swipe, numeric, and media controls for phones; keyboard shortcuts and text entry for computers. |
+| Salon TV | Twelve shortcuts, favorite pinning, restoration of the last selection, clock, and date. Only installed applications can be launched. |
+| Remote QR | From the first row, press ↑ → → → OK to open the code. Scan it using the phone camera on the same Wi-Fi network and tap Connect. Press Back to close it. |
+| Weather and system | From the first row, press ↑ → → OK to view the Akçaabat forecast and device specifications. Press Back to close it. |
+| Mac application | A Swift launcher starts the local server. Experimental screen streaming with Chrome is silent and runs at approximately 5–7 frames per second. |
+| Startup monitoring | While the Mac is on, detect network power-state changes and send a wake request to the TV. A network interruption can also be interpreted as a startup event. |
 
 ## Salon 1.5
 
-**Cep sürümü** için ev ağındaki kumandadan Çevrimdışı kumanda → Tek dosya indir’i seç. Salon-Cep.html dosyasını yerel JavaScript ve WebSocket destekleyen bir tarayıcıyla aç. Mac kapalıyken aynı Wi-Fi üzerinden TV IP’sine doğrudan bağlanır. IP değişirse ayarlardan güncelle. Dosya önizleyicisi kısıtlıysa aşağıdaki PWA yöntemini kullan. Depolama izni yoksa tercihler yalnız geçerli oturumda saklanır.
+For the **pocket version**, select Offline remote → Download single file (`Çevrimdışı kumanda → Tek dosya indir`) in the remote on your home network. Open `Salon-Cep.html` in a browser with local JavaScript and WebSocket support.
+
+When the Mac is switched off, the file connects directly to the TV's IP address over the same Wi-Fi network. If the address changes, update it in Settings. If a file previewer restricts the page, use the PWA method below. If storage permission is unavailable, preferences are retained only for the current session.
 
 ## Salon 1.4
 
-### Telefonda yerel kurulum
+### Local installation on a phone
 
-1. Mac’te `npm run phone` ve ardından `npm start` çalıştır. Aynı Wi-Fi ağındaki telefonda kumandanın **Çevrimdışı kumanda** bölümünden Salon-Telefon.zip paketini indir ve çıkart.
-2. Telefonda yerel sunucu çalıştırabilen bir Python 3 ortamında `phone.py` dosyasını çalıştır. Yanındaki web klasörünü koru. iPhone’da arka plan kısıtlamaları sunucuyu durdurabilir.
-3. Aynı telefonda http://127.0.0.1:8732/ adresini aç. Safari → Paylaş → Ana Ekrana Ekle veya Android Chrome → Ana ekrana ekle yolunu izle. Simgeyi ilk kez yardımcı açıkken başlat. **Çevrimdışı hazır** yazısını kontrol et.
-4. Yardımcıyı kapatıp tekrar açmayı dene. Önbellek silinirse ikinci adımdan tekrarla. Güncelleme için yeni paketi aynı adreste çalıştırıp kumandayı kapat ve yeniden aç.
+1. On the Mac, run `npm run phone` followed by `npm start`. On a phone using the same Wi-Fi network, download and extract the `Salon-Telefon.zip` package from the remote's **Offline remote** (`Çevrimdışı kumanda`) section.
+2. Run `phone.py` in a Python 3 environment on the phone capable of running a local server. Keep the adjacent web directory. iPhone background restrictions may stop the server.
+3. On the same phone, open http://127.0.0.1:8732/. In Safari use Share → Add to Home Screen, or on Android Chrome use Add to Home screen. Launch the icon for the first time while the helper is running. Confirm that the **Offline ready** (`Çevrimdışı hazır`) message appears.
+4. Close the helper and test reopening the remote. If its cache is cleared, repeat from step 2. To update, run the new package at the same address, close the remote, and reopen it.
 
-TV komutları aynı ağda doğrudan WebSocket ile gönderilir. Tarayıcı yerel ağ izni isteyebilir veya şifresiz ws bağlantısını engelleyebilir. Ev ağındaki HTTP sayfası tek başına çevrimdışı kurulum sağlamaz. Alternatif olarak telefonda güvenilen ve Mac adresiyle eşleşen TLS sertifikası varsa `SALON_TLS_DIR` ile cert.pem ve key.pem dizinini tanımlayarak 8733 portunu kullanabilirsin. Özel anahtarı proje dışında tut.
+TV commands are sent directly over WebSocket within the local network. A browser may request local network permission or block unencrypted `ws` connections. An HTTP page on the home network alone does not provide offline installation. Alternatively, when the phone trusts a TLS certificate that matches the Mac address, set `SALON_TLS_DIR` to the directory containing `cert.pem` and `key.pem` and use port 8733. Keep the private key outside the project.
 
-### TV ve performans
+### TV and performance
 
-- **TV’yi otomatik bul** ile SSDP üzerinden aynı alt ağdaki UE49K6500 aranır. Tek eşleşme olduğunda bağlantı yeniden denenebilir. Mac sunucusu veya telefondaki yardımcı açık olmalı. Multicast engellenirse IP adresini elle gir.
-- **Düzenle → Ekran koruyucu** varsayılan olarak beş dakika sonra hareketli saati gösterir. İlk tuş ekranı uyandırır. TV uygulaması arka planda videoyu ve dönemsel işleri durdurur.
-- **Hava ve sistem** yaklaşık ilk çizim süresini ve destekleniyorsa JS belleğini gösterir. Mac sunucusunun hazır olma süresi, işlem belleği ve ortalama CPU değeri ayrı ölçülür.
-- Mac kumandası özel GitHub deposunun kararlı vX.Y.Z etiketlerini altı saatte bir kontrol eder. Git erişimi gerekir. Yeni sürüm bildirimi kurulum başlatmaz.
-- UE49K6500 üzerinde **Sistem → Uzman Ayarları → Son Uygulamayı Otomatik Çalıştır** seçeneğini açıp Salon açıkken TV’yi kapatarak dene. [Samsung başlangıç ayarı](https://www.samsung.com/ae/support/tv-audio-video/how-to-activate-or-deactivate-the-smart-hub/) uygulamaya ve modele bağlıdır. [Geliştirici paketinin](https://developer.samsung.com/smarttv/develop/faq/application-testing.html) güç döngüsünden sonra kalıcılığını kontrol et. Gerekirse Mac’te TV-Acilis.command çalıştır.
+- **Discover TV automatically** (`TV’yi otomatik bul`) searches for the UE49K6500 on the same subnet using SSDP. If a single match is found, the connection can be retried. The Mac server or the phone helper must be running. If multicast is blocked, enter the IP address manually.
+- **Edit → Screensaver** (`Düzenle → Ekran koruyucu`) displays an animated clock after five minutes by default. The first key wakes the screen. The TV application pauses video and periodic work while in the background.
+- **Weather and system** (`Hava ve sistem`) displays the approximate initial paint time and JavaScript memory when supported. Mac server readiness time, process memory, and average CPU usage are measured separately.
+- The Mac remote checks stable `vX.Y.Z` tags in the configured private GitHub repository every six hours. Git access is required. A new release notification does not start installation automatically.
+- On the UE49K6500, enable **System → Expert Settings → Autorun Last App** and switch off the TV while Salon is running. [Samsung startup setting](https://www.samsung.com/ae/support/tv-audio-video/how-to-activate-or-deactivate-the-smart-hub/) availability depends on the application and model. Check whether the [developer package](https://developer.samsung.com/smarttv/develop/faq/application-testing.html) persists after a power cycle. If necessary, run `TV-Acilis.command` on the Mac.
 
 ## Salon 1.3
 
-- **TV → Düzenle** üzerinden gün batımı, otomatik renk tonu veya sessiz şömine döngüsü seç. Sol ve sağ tuşları ayarı değiştirir. Geri ile çık. Saat, tarih ve hava durumunu gizleyebilir, uygulamaları yeniden sıralayabilirsin. Sıralama sabitlemeyi kaldırır.
-- **Hava ve sistem → Sağ** ile Cloudflare üzerinden yaklaşık 2 MB indirerek hız ve ilk HTTP isteğinin süresini ölç. Sonuç yaklaşık bir değerdir. Depolama ve ağ bilgileri Tizen desteğine bağlıdır.
-- **Kumanda → Fare** alanında sol tık seçim, sağ tık geri, tekerlek dikey gezinme sağlar. İmleç desteklenmiyorsa yön moduna geç.
-- **TV → Modlar** ile sesi beş kademe azalt veya seçili uygulamayı ses tercihiyle aç. Uyku sayacı 15, 30 veya 60 dakika sonunda kapatma komutu gönderir. Sekme açık, cihaz uyanık ve TV bağlı kalmalıdır. Bağlantı kesilirse sayaç iptal edilir.
-- **Konuş** bölümünde Türkçe ses tanıma, yazma veya klavye diktesi kullan. Tarayıcı ses tanıma sağlayıcısına ses iletebilir. Yerel HTTP üzerinden telefonda doğrudan mikrofon kullanılamayabilir.
-- **Mac’ten medya** ile bir JPEG, PNG veya MP4 paylaş. Dosya en fazla 128 MB olabilir. Rastgele oturum adresine yalnızca seçili TV IP’si ve yerel bilgisayar erişebilir. Bellekte tutulan paylaşım 30 dakikada sona erer. TV tarayıcısının dosya biçimini desteklemesi gerekir.
+- In **TV → Edit**, choose a sunset, automatic color tone, or silent fireplace loop. Use Left and Right to adjust the setting, and Back to exit. The clock, date, and weather can be hidden, and applications can be reordered. Reordering removes pinning.
+- In **Weather and system → Right**, download approximately 2 MB through Cloudflare to measure speed and the first HTTP request duration. The result is approximate. Available storage and network information depend on Tizen support.
+- In **Remote → Mouse** (`Kumanda → Fare`), use left-click to select, right-click to go back, and the wheel to navigate vertically. If cursor support is unavailable, switch to directional mode.
+- In **TV → Modes** (`TV → Modlar`), reduce volume by five steps or open a selected application with a volume preference. The sleep timer sends a power-off command after 15, 30, or 60 minutes. The tab must remain open, the device must stay awake, and the TV must remain connected. The timer is cancelled if the connection is lost.
+- In **Speak** (`Konuş`), use Turkish speech recognition, text entry, or keyboard dictation. The browser may transmit audio to its speech recognition provider. Direct microphone use on the phone may not be available over local HTTP.
+- With **Media from Mac** (`Mac’ten medya`), share a JPEG, PNG, or MP4 file of up to 128 MB. The randomly generated session address is accessible only to the selected TV IP and the local computer. The in-memory share expires after 30 minutes. The TV browser must support the file format.
 
-## Geliştirme
+## Development
 
-| Komut | Çıktı |
+| Command | Output |
 | --- | --- |
-| `npm run preview` | Tarayıcıda açılabilen `build/Salon-TV-Onizleme.html`. Yön tuşları, Enter ve Esc ile gezin. |
-| `npm run build:mac` | Xcode Command Line Tools ile yerel imzalı `build/Salon.app` |
-| `npm test` | Başlatıcı, açılış algılama, QR, yerel ağ erişimi ve görüntü aktarımı testleri. macOS, zsh ve aktif bir özel ağ gerekir. |
-| `./TV-Kur.command` | Samsung TV profiliyle imzalama, kurulum ve çalıştırma |
-| `./TV-Acilis.command` | Mac üzerinden açılış takibi |
+| `npm run preview` | Browser-ready `build/Salon-TV-Onizleme.html`. Navigate using arrow keys, Enter, and Esc. |
+| `npm run build:mac` | Locally signed `build/Salon.app` using Xcode Command Line Tools. |
+| `npm test` | Launcher, startup detection, QR, local network access, and screen streaming tests. Requires macOS, zsh, and an active private network. |
+| `./TV-Kur.command` | Sign, install, and run using the Samsung TV profile. |
+| `./TV-Acilis.command` | Monitor TV startup from the Mac. |
 
-**Donanım durumu** · Tarayıcı ve Mac testleri tamamlandı. UE49K6500 üzerinde 1.4.0 kurulumu SDB ile doğrulandı. Kullanıcı, kumandayla kapatıp açtığında Salon’un Mac takibi olmadan geri geldiğini doğruladı. Salon Smart Hub’ı değiştirmez.
+**Hardware status:** Browser and Mac tests were completed. Version 1.4.0 installation on the UE49K6500 was verified through SDB. The user confirmed that turning the TV off and back on with its remote restored Salon without Mac-based startup monitoring. Salon does not replace Smart Hub.
 
-## Git ile güncelleme
+## Update with Git
 
 ```sh
 git pull --ff-only
@@ -94,10 +97,10 @@ npm test
 npm run build:mac
 ```
 
-Mac uygulamasını yeniden aç. Web kumandasını Terminal’den kullanıyorsan sunucuyu yeniden başlat. TV kodu değiştiğinde aynı yazar sertifikasıyla `./TV-Kur.command` çalıştır. Git güncellemesi televizyona otomatik yükleme yapmaz.
+Reopen the Mac application. If you run the web remote from Terminal, restart the local server. When the TV code changes, run `./TV-Kur.command` with the same author certificate. Pulling Git updates does not automatically install the application on the television.
 
-## Ağ ve gizlilik
+## Network and privacy
 
-Kumanda, TV’nin 8001 numaralı WebSocket bağlantısını kullanır. Yerel sunucu 8731 portunda HTTP üzerinden çalışır. Yalnızca güvendiğin ev ağında kullan ve modemden port açma. Ekran paylaşımında hassas içerik gösterme. Samsung sertifikalarını ve anahtarlarını Git dışında yedekle.
+The remote uses the TV's WebSocket connection on port 8001. The local server serves HTTP on port 8731. Use Salon only on a trusted home network and do not forward its ports through the router. Avoid showing sensitive content during screen sharing. Back up Samsung certificates and private keys outside Git.
 
-Akçaabat tahmini için [Open-Meteo](https://open-meteo.com/) kullanılır. QR kod üretimi Kazuhiko Arase’nin [QRCode](QRCode/) koduna dayanır. Arka planı yeniden üretmek için Python, Pillow ve NumPy ile proje kökünde `python3 scripts/landscape.py` çalıştırılabilir.
+The Akçaabat forecast uses [Open-Meteo](https://open-meteo.com/). QR code generation is based on Kazuhiko Arase's [QRCode](QRCode/) implementation. To regenerate the background, use Python, Pillow, and NumPy and run `python3 scripts/landscape.py` from the project root.
