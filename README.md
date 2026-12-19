@@ -10,6 +10,19 @@ Samsung TV için kumandayla gezilebilen bir ana ekran ve aynı ağdaki telefon v
 
 [Kurulum](docs/kurulum.md) · [Sertifika sorunları](docs/sertifika.md) · [Değişiklikler](CHANGELOG.md)
 
+
+## Uygulama ekranları
+
+Gerçek kaynak kodundan yerel tarayıcıda alınan görüntüler. Kumanda fiziksel TV'ye bağlanmadan, TV başlatıcısı ise tarayıcı önizlemesinde gösterilmiştir.
+
+**Web kumandası**
+
+[![Salon TV web kumandası](docs/screenshots/web-remote.jpg)](docs/screenshots/web-remote.jpg)
+
+**TV ana ekranı**
+
+[![Salon TV başlatıcısı](docs/screenshots/tv-launcher.jpg)](docs/screenshots/tv-launcher.jpg)
+
 ## Hızlı başlangıç
 
 ```sh
